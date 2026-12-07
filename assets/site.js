@@ -46,6 +46,19 @@
     toggle.hidden = true;
   }
 
+  // "Back" links return to the page the visitor came from on this site; otherwise they go home.
+  const back = document.querySelector('[data-back]');
+  if (back) {
+    let from = null;
+    try { from = document.referrer ? new URL(document.referrer) : null; } catch { from = null; }
+    if (from && from.origin === location.origin && from.pathname !== location.pathname) {
+      back.href = from.pathname + from.search + from.hash;
+      back.addEventListener('click', event => {
+        if (history.length > 1) { event.preventDefault(); history.back(); }
+      });
+    }
+  }
+
   // Highlight the current document in the compliance table of contents.
   const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
   if (tocLinks.length && 'IntersectionObserver' in window) {
