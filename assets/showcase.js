@@ -1,7 +1,7 @@
 /* Tirion Analytics — interactive product showcase.
    Recreates the Tirion Forecast app's Chart.js visuals (revenue chart with
    overlays and side legend, revenue breakdown doughnut, top attractions pie,
-   weekly forecast, labor overview, budget gauges) plus a marketing task
+   labor overview, budget gauges) plus a marketing task
    board, all with made-up sample data. Charts sit directly on the page: no
    card backgrounds, only the app's shadows. Each chart mounts when it
    scrolls into view so its load animation shows. */
@@ -757,88 +757,6 @@
     renderText();
   }
 
-  /* ---------- 4. Weekly revenue forecast (a quarter in weekly totals) ---------- */
-  function weeklyChart(root) {
-    const canvas = root.querySelector('canvas');
-    const weekStart = addDays(today, -today.getDay());
-    const weeks = [];
-    for (let w = -6; w <= 6; w += 1) {
-      const start = addDays(weekStart, w * 7);
-      let projected = 0;
-      for (let k = 0; k < 7; k += 1) projected += dayRevenue(addDays(start, k), w * 7 + k);
-      projected *= jitter(0.03);
-      const event = w === 3 ? 9500 : 0; // A booked private event, entered in the event console.
-      projected += event;
-      weeks.push({
-        w, start, projected, event, current: w === 0,
-        actual: w < 0 ? projected * jitter(0.07) : null,
-        lastYear: (projected - event) * 0.9 * jitter(0.06),
-      });
-    }
-    const current = weeks.findIndex(x => x.current);
-    const wkLabel = x => `Week of ${MONTHS[x.start.getMonth()]} ${x.start.getDate()}`;
-    // Marks the week with a booked event, like an event pinned in the app.
-    const eventMarker = {
-      id: 'eventMarker',
-      afterDatasetsDraw(chart) {
-        const i = weeks.findIndex(x => x.event);
-        const meta = chart.getDatasetMeta(chart.data.datasets.findIndex(ds => ds.key === 'actual'));
-        const bar = meta?.data?.[i];
-        if (!bar || chart.width < 360) return;
-        const c = chart.ctx;
-        c.save();
-        c.font = `600 11px ${Chart.defaults.font.family}`; c.textAlign = 'center'; c.textBaseline = 'bottom';
-        const text = 'Private event';
-        const w = c.measureText(text).width + 14;
-        const y = Math.max(chart.chartArea.top + 2, bar.y - 30);
-        c.fillStyle = 'rgba(20, 20, 20, .94)'; c.strokeStyle = col('p2', 0.9); c.lineWidth = 1;
-        c.beginPath(); c.roundRect(bar.x - w / 2, y - 18, w, 20, 6); c.fill(); c.stroke();
-        c.fillStyle = INK; c.fillText(text, bar.x, y - 3);
-        c.strokeStyle = col('p2', 0.75); c.setLineDash([3, 3]);
-        c.beginPath(); c.moveTo(bar.x, y + 2); c.lineTo(bar.x, bar.y - 4); c.stroke();
-        c.restore();
-      },
-    };
-    const chart = new Chart(canvas, {
-      data: {
-        labels: weeks.map(x => `${MONTHS[x.start.getMonth()]} ${x.start.getDate()}`),
-        datasets: [
-          { type: 'line', key: 'projected', label: 'Projected', data: weeks.map(x => x.projected), borderColor: col('action'), backgroundColor: col('action'), borderWidth: 4, tension: 0.3, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, order: 1 },
-          {
-            type: 'bar', key: 'actual', label: 'Actual', data: weeks.map(x => x.actual ?? x.projected),
-            backgroundColor: weeks.map(x => (x.actual == null ? col('revenue', 0.28) : col('revenue', 0.9))),
-            hoverBackgroundColor: weeks.map(x => (x.actual == null ? col('revenue', 0.42) : col('revenue'))),
-            borderRadius: 4, borderWidth: 0, order: 2, categoryPercentage: 0.8,
-          },
-        ],
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: LOAD, devicePixelRatio: DPR,
-        interaction: { mode: 'index', intersect: false },
-        scales: {
-          x: { grid: { display: false }, border: { color: GRID }, ticks: { color: ctx => (ctx.index === current ? INK : INK3), maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },
-          y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: INK3, callback: v => moneyK(v), maxTicksLimit: 6 } },
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            enabled: false,
-            external: externalTooltip(items => {
-              const x = weeks[items[0].dataIndex];
-              const rows = items.filter(it => !(it.dataset.key === 'actual' && x.actual == null))
-                .sort((a, b) => ({ actual: 0, projected: 1, history: 2 })[a.dataset.key] - ({ actual: 0, projected: 1, history: 2 })[b.dataset.key])
-                .map(it => ({ label: it.dataset.label, color: it.dataset.borderColor || col('revenue'), value: money(it.raw) }));
-              const note = x.current ? 'This week' : x.actual == null ? 'Projected' : '';
-              return tipTitle(wkLabel(x), note) + tipRows(rows) + (x.event ? tipTotal(`Includes ${money(x.event)} private event`) : '');
-            }),
-          },
-        },
-      },
-      plugins: [bandPlugin('todayBand', () => current, () => TODAY_FILL), eventMarker],
-    });
-    watchLeave(chart);
-  }
-
   /* ---------- Labor sample data (one 14-day pay period) ---------- */
   const LABOR_TYPES = [
     { name: 'Attractions', color: 'p1', share: 0.38 },
@@ -925,7 +843,7 @@
 
   /* ---------- Boot ---------- */
   const builders = {
-    revenue: revenueChart, donut: root => donutChart(root, revenueDonut), pie: pieChart, weekly: weeklyChart,
+    revenue: revenueChart, donut: root => donutChart(root, revenueDonut), pie: pieChart,
     labor: laborOverview, promo: promoChart,
     gauges: gaugeCharts,
   };

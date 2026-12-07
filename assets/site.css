@@ -873,3 +873,23 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 .quote-aside p { color: var(--ink-2); font-size: 15px; margin: 18px 0 0; }
 .quote-aside a { color: #fff; text-underline-offset: 3px; }
 @media (max-width: 900px) { .quote-layout { grid-template-columns: 1fr; } .quote-aside { position: static; } }
+
+/* ---------- FEC: hero logo is a link home ---------- */
+.hero-logo img { display: block; width: 100%; height: auto; }
+
+/* ---------- FEC: one feature at a time (assets/scenes.js) ----------
+   Without the script, or when a feature is too tall for the screen, scenes are ordinary
+   blocks with spacing. When pinned, the feature holds in the middle of the screen. */
+.feature-scene { position: relative; }
+.feature-scene:not(.is-pinned) { padding: clamp(48px, 7vw, 90px) 0; }
+.feature-scene .feature-row { margin-top: 0; }
+.feature-scene.is-pinned .scene-pin {
+  position: sticky; top: 0;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.feature-scene.is-pinned .scene-body { width: 100%; will-change: opacity, transform; }
+
+/* Headings that have room to sit on one line */
+.feature-head h2 { max-width: none; }
+.cta { padding-left: clamp(20px, 3vw, 40px); padding-right: clamp(20px, 3vw, 40px); }
+.cta h2 { max-width: none; text-wrap: balance; }
