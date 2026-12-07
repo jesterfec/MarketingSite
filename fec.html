@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400..700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=16">
+  <link rel="stylesheet" href="assets/site.css?v=17">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-theme="blue">
@@ -247,59 +247,70 @@
         </div>
       </section>
 
-      <!-- Centralized Marketing Operations: visual left, text right -->
+      <!-- Centralized Marketing Operations -->
       <section class="section feature-gap" id="marketing" aria-labelledby="marketing-title">
         <div class="wrap">
+          <!-- Promotion results: visual left, text right -->
           <div class="feature-row feature-row--flip" style="margin-top:0">
             <div class="feature-copy reveal" data-delay="1">
               <p class="kicker">Centralized Marketing Operations</p>
               <h2 id="marketing-title">Every promotion, from idea to results.</h2>
               <p>Easily manage the marketing process, from brainstorming and building promotions to assigning tasks, activating promotions, and overseeing their success.</p>
               <ul class="plain-list">
-                <li>Brainstorm and build promotions in one shared workspace</li>
-                <li>Assign tasks with clear owners and due dates</li>
-                <li>Activate on schedule and see how each promotion performs</li>
+                <li><strong>Promotion results</strong>: compare revenue during a promotion with what Tirion projected without it</li>
+                <li><strong>Lift by department</strong>: see exactly which attraction or category a promotion moved</li>
+                <li><strong>One calendar</strong>: promotions sit beside your projections, so planning and forecasting stay in step</li>
               </ul>
             </div>
-            <div class="reveal promo-board" data-promo-board>
-              <div class="promo-filter" role="group" aria-label="Filter promotions by stage">
-                <button type="button" data-filter="all" aria-pressed="true">All</button>
-                <button type="button" data-filter="brainstorm" aria-pressed="false" style="--c: hsl(290 60% 60%)"><i></i>Brainstorm</button>
-                <button type="button" data-filter="build" aria-pressed="false" style="--c: hsl(35 90% 50%)"><i></i>Build</button>
-                <button type="button" data-filter="assign" aria-pressed="false" style="--c: hsl(190 85% 50%)"><i></i>Assign</button>
-                <button type="button" data-filter="active" aria-pressed="false" style="--c: hsl(141 71% 42%)"><i></i>Active</button>
-                <button type="button" data-filter="review" aria-pressed="false" style="--c: hsl(210 90% 60%)"><i></i>Review</button>
+            <div class="reveal" data-chart="promo">
+              <div class="chart-tools">
+                <div class="seg" role="group" aria-label="Choose a sample promotion">
+                  <button type="button" data-promo="0" aria-pressed="true">Glow Bowl</button>
+                  <button type="button" data-promo="1" aria-pressed="false">Two-for-Tuesday</button>
+                </div>
               </div>
-              <ul class="promo-list">
-                <li class="promo" data-stage="active" style="--c: hsl(141 71% 42%)">
-                  <h4>Holiday Glow Bowl</h4><span class="promo-stage">Active</span>
-                  <p>Bowling · Dec 12 – Jan 4</p>
-                  <div class="promo-meta"><span class="promo-steps" aria-label="Stage 4 of 5"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b></span><span>7 of 8 tasks done</span><span class="promo-team" aria-label="Team: 3 people"><span style="--a: hsl(210 90% 70%)">JM</span><span style="--a: hsl(35 90% 60%)">AR</span><span style="--a: hsl(340 75% 70%)">KL</span></span></div>
-                </li>
-                <li class="promo" data-stage="review" style="--c: hsl(210 90% 60%)">
-                  <h4>Two-for-Tuesday Laser Tag</h4><span class="promo-stage">Review</span>
-                  <p>Attractions · Nov 4 – Nov 25</p>
-                  <div class="promo-meta"><span class="promo-steps" aria-label="Stage 5 of 5"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></span><span>Results ready to review</span><span class="promo-team" aria-label="Team: 2 people"><span style="--a: hsl(190 85% 65%)">DS</span><span style="--a: hsl(210 90% 70%)">JM</span></span></div>
-                </li>
-                <li class="promo" data-stage="assign" style="--c: hsl(190 85% 50%)">
-                  <h4>Birthday Party Refresh</h4><span class="promo-stage">Assign</span>
-                  <p>Parties &amp; Events · Starts Jan 10</p>
-                  <div class="promo-meta"><span class="promo-steps" aria-label="Stage 3 of 5"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span><span>2 of 6 tasks assigned</span><span class="promo-team" aria-label="Team: 2 people"><span style="--a: hsl(290 60% 72%)">TB</span><span style="--a: hsl(35 90% 60%)">AR</span></span></div>
-                </li>
-                <li class="promo" data-stage="build" style="--c: hsl(35 90% 50%)">
-                  <h4>Spring Break Fun Pass</h4><span class="promo-stage">Build</span>
-                  <p>All attractions · Mar 14 – Mar 29</p>
-                  <div class="promo-meta"><span class="promo-steps" aria-label="Stage 2 of 5"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></span><span>Pricing and creative in progress</span><span class="promo-team" aria-label="Team: 1 person"><span style="--a: hsl(340 75% 70%)">KL</span></span></div>
-                </li>
-                <li class="promo" data-stage="brainstorm" style="--c: hsl(290 60% 60%)">
-                  <h4>Arcade Ticket Frenzy</h4><span class="promo-stage">Brainstorm</span>
-                  <p>Arcade · Idea</p>
-                  <div class="promo-meta"><span class="promo-steps" aria-label="Stage 1 of 5"><b class="on"></b><b></b><b></b><b></b><b></b></span><span>3 ideas from the team</span></div>
-                </li>
+              <div class="metric-row" data-promo-cards aria-live="polite">
+                <div class="metric" style="--c: hsl(141 71% 42%)"><span>Promotion revenue</span><strong data-k="actual">—</strong></div>
+                <div class="metric" style="--c: hsl(219 65% 55%)"><span>Projected without</span><strong data-k="projected">—</strong></div>
+                <div class="metric" style="--c: hsl(35 90% 50%)"><span>Lift</span><strong data-k="lift">—</strong></div>
+                <div class="metric" style="--c: hsl(195 71% 49%)"><span>Lift %</span><strong data-k="pct">—</strong></div>
+              </div>
+              <div class="chart-box chart-box--short chart-shadow">
+                <canvas role="img" aria-label="Sample chart: category revenue during a promotion compared with projected revenue without the promotion"></canvas>
+              </div>
+              <ul class="chart-key">
+                <li><i style="--c: hsl(141 71% 42%)"></i>Actual revenue</li>
+                <li><i style="--c: hsl(219 65% 55%)"></i>Projected without promotion</li>
+                <li><i style="--c: hsl(141 71% 38% / .35)"></i>Lift</li>
+                <li><i style="--c: hsl(35 90% 50% / .6)"></i>Promotion window</li>
               </ul>
-              <p class="chart-note" style="margin:0">Sample promotions. Filter by stage to see where each one stands.</p>
             </div>
           </div>
+
+          <!-- Promotion pipeline: text left, visual right -->
+          <div class="feature-row">
+            <div class="feature-copy reveal">
+              <h3>Promotion pipeline</h3>
+              <p>Every promotion moves through the same stages: brainstorm, build, assign, activate, and review. See where each one stands and what's left to do.</p>
+              <ul class="plain-list">
+                <li>Click a stage to see its promotions and task progress</li>
+                <li>Tasks with clear owners and due dates</li>
+                <li>Completed promotions move to review with their results attached</li>
+              </ul>
+            </div>
+            <div class="reveal" data-delay="1" data-chart="pipeline">
+              <div class="chart-title">
+                <h3>Promotion Pipeline<small>Promotions by stage</small></h3>
+                <button type="button" class="donut-back" data-donut-back hidden>&lsaquo; All stages</button>
+              </div>
+              <div class="chart-box chart-box--round chart-shadow">
+                <div class="donut-center" data-donut-center></div>
+                <canvas role="img" aria-label="Sample doughnut chart: promotions by stage"></canvas>
+              </div>
+              <ul class="donut-legend" data-donut-legend></ul>
+            </div>
+          </div>
+          <p class="chart-note">Centralized Marketing Operations charts show sample promotions and sample data.</p>
         </div>
       </section>
 
@@ -428,6 +439,6 @@
   <script src="assets/background.js?v=4"></script>
   <script src="assets/site.js?v=7"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-  <script src="assets/showcase.js?v=2"></script>
+  <script src="assets/showcase.js?v=3"></script>
 </body>
 </html>

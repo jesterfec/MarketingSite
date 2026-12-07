@@ -19,16 +19,6 @@
   }
   const setPressed = (group, button) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
 
-  /* ---------- Marketing pipeline board (plain HTML, no Chart.js) ---------- */
-  document.querySelectorAll('[data-promo-board]').forEach(board => {
-    const cards = [...board.querySelectorAll('[data-stage]')];
-    board.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
-      const stage = btn.dataset.filter;
-      setPressed(btn.parentElement, btn);
-      cards.forEach(card => { card.hidden = stage !== 'all' && card.dataset.stage !== stage; });
-    }));
-  });
-
   if (!window.Chart) return;
   const Chart = window.Chart;
 
@@ -341,23 +331,24 @@
   }
   const entryPaint = (e, a) => (e.tone ? bevel(e.color, e.tone, a) : col(e.color, a));
   // Pie/doughnut tooltip: name, amount and share, then the total (the app's pie tooltip).
-  const pieTip = getEntries => items => {
+  const pieTip = (getEntries, fmt = money, totalText = t => `Total: ${money(t)}`) => items => {
     const it = items[0];
     const entries = getEntries();
     const total = entries.reduce((a, e) => a + e.value, 0);
     const color = Array.isArray(it.dataset.hoverBackgroundColor) ? it.dataset.hoverBackgroundColor[it.dataIndex] : it.dataset.backgroundColor;
-    return tipTitle(it.label) + tipRows([{ label: money(it.raw), color, value: pct(it.raw / total) }]) + tipTotal(`Total: ${money(total)}`);
+    return tipTitle(it.label) + tipRows([{ label: fmt(it.raw), color, value: pct(it.raw / total) }]) + tipTotal(totalText(total));
   };
 
   // Percent labels inside wide slices (with the app's dark text shadow) and
-  // callouts with leader lines for narrow ones.
+  // callouts with leader lines for narrow ones. A chart can supply its own text.
   const sliceLabels = {
     id: 'sliceLabels',
-    afterDatasetDraw(chart) {
+    afterDatasetDraw(chart, args, opts) {
       const meta = chart.getDatasetMeta(0);
       const data = chart.data.datasets[0].data;
       const total = data.reduce((a, b) => a + b, 0);
       if (!total) return;
+      const textFor = opts?.text || ((v, t) => `${Math.round(v / t * 100)}%`);
       const c = chart.ctx;
       c.save();
       c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -365,7 +356,7 @@
         const { x, y, startAngle, endAngle, innerRadius, outerRadius } = arc.getProps(['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius'], true);
         const span = endAngle - startAngle;
         const mid = startAngle + span / 2;
-        const text = `${Math.round(data[i] / total * 100)}%`;
+        const text = textFor(data[i], total);
         if (span >= 0.35) {
           const r = (innerRadius + outerRadius) / 2;
           const size = Math.max(9, Math.min(14, (outerRadius - innerRadius) * 0.32));
@@ -388,14 +379,51 @@
     },
   };
 
-  function donutChart(root) {
+  // Revenue Breakdown: departments, drilling into their categories, for the anchor day.
+  const revenueDonut = {
+    anchored: true,
+    entries: breakdownEntries,
+    fmt: money,
+    totalText: t => `Total: ${money(t)}`,
+    center: (total, drill) => `<strong>${money(total)}</strong><span>${drill == null ? 'Total Revenue' : esc(DEPTS[drill].name)}</span>`,
+    legendValue: (e, total) => pct(e.value / total),
+    drillLabel: name => `Show ${name} categories`,
+  };
+
+  /* Promotion pipeline (sample): promotions by stage, drilling into each stage's promotions. */
+  const STAGES = [
+    { name: 'Brainstorm', color: 'p8', promos: [['Arcade Ticket Frenzy', 3, 1], ['Summer Camp Packages', 4, 0], ['Glow Golf Nights', 2, 1], ['Teacher Appreciation Week', 3, 0]] },
+    { name: 'Build', color: 'p2', promos: [['Spring Break Fun Pass', 9, 3], ['Family Four-Pack', 6, 2], ['Loyalty Double Points', 7, 4]] },
+    { name: 'Assign', color: 'p6', promos: [['Birthday Party Refresh', 6, 2], ['Field Trip Fridays', 5, 1]] },
+    { name: 'Active', color: 'revenue', promos: [['Holiday Glow Bowl', 8, 7], ['Gift Card Bonus', 5, 5], ['Weeknight Wristbands', 6, 6]] },
+    { name: 'Review', color: 'p1', promos: [['Two-for-Tuesday Laser Tag', 8, 8], ['Black Friday Bundle', 7, 7]] },
+  ];
+  const TONES = [1, 1.25, 0.78, 1.45, 0.62, 1.12];
+  const pipelineDonut = {
+    anchored: false,
+    entries: drill => (drill == null
+      ? STAGES.map((s, i) => ({ name: s.name, value: s.promos.length, color: s.color, index: i }))
+      : STAGES[drill].promos.map(([name, tasks, done], j) => ({ name, value: tasks, done, color: STAGES[drill].color, tone: TONES[j % TONES.length] }))),
+    fmt: v => `${v}`,
+    sliceText: v => `${v}`,
+    totalText: (t, drill) => (drill == null ? `Total: ${t} promotions` : `Total: ${t} tasks`),
+    center: (total, drill, entries) => (drill == null
+      ? `<strong>${total}</strong><span>Promotions</span>`
+      : `<strong>${entries.reduce((a, e) => a + e.done, 0)}/${total}</strong><span>${esc(STAGES[drill].name)} tasks done</span>`),
+    legendValue: (e, total, drill) => (drill == null ? `${e.value}` : `${e.done}/${e.value}`),
+    drillLabel: name => `Show ${name} promotions`,
+    tipFmt: drill => (drill == null ? v => `${v} promotion${v === 1 ? '' : 's'}` : v => `${v} tasks`),
+  };
+
+  function donutChart(root, source = revenueDonut) {
     const canvas = root.querySelector('canvas');
     const center = root.querySelector('[data-donut-center]');
     const legend = root.querySelector('[data-donut-legend]');
     const back = root.querySelector('[data-donut-back]');
     const when = root.querySelector('[data-donut-day]');
     let drill = null;
-    let entries = breakdownEntries(drill);
+    let entries = source.entries(drill);
+    const tipFor = () => pieTip(() => entries, source.tipFmt ? source.tipFmt(drill) : source.fmt, t => source.totalText(t, drill));
 
     const dataset = () => ({
       data: entries.map(e => e.value),
@@ -410,7 +438,11 @@
         responsive: true, maintainAspectRatio: false, cutout: '62%', radius: '90%', devicePixelRatio: DPR,
         animation: reduceMotion ? false : { animateRotate: true, duration: 800, easing: 'easeOutQuart' },
         layout: { padding: 18 },
-        plugins: { legend: { display: false }, tooltip: { enabled: false, external: externalTooltip(pieTip(() => entries)) } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false, external: externalTooltip(tipFor()) },
+          sliceLabels: source.sliceText ? { text: source.sliceText } : {},
+        },
         onClick: (evt, els) => { if (drill == null && els.length) open(entries[els[0].index].index); },
         onHover: (evt, els) => { evt.native.target.style.cursor = drill == null && els.length ? 'pointer' : 'default'; },
       },
@@ -419,29 +451,143 @@
     watchLeave(chart);
 
     function render() {
-      entries = breakdownEntries(drill);
+      entries = source.entries(drill);
       chart.data.labels = entries.map(e => e.name);
       chart.data.datasets[0] = dataset();
+      chart.options.plugins.tooltip.external = externalTooltip(tipFor());
       chart.update();
       const total = entries.reduce((a, e) => a + e.value, 0);
-      center.innerHTML = `<strong>${money(total)}</strong><span>${drill == null ? 'Total Revenue' : esc(DEPTS[drill].name)}</span>`;
+      center.innerHTML = source.center(total, drill, entries);
       back.hidden = drill == null;
-      if (when) when.textContent = label(days[anchor.index]);
+      if (when && source.anchored) when.textContent = label(days[anchor.index]);
       legend.innerHTML = '';
       entries.forEach(e => {
         const li = document.createElement('li');
         const btn = document.createElement(drill == null ? 'button' : 'span');
-        if (drill == null) { btn.type = 'button'; btn.addEventListener('click', () => open(e.index)); btn.setAttribute('aria-label', `Show ${e.name} categories`); }
-        btn.innerHTML = `<i style="background:${entryPaint(e, 1)}"></i><span>${esc(e.name)}</span><b>${pct(e.value / total)}</b>`;
+        if (drill == null) { btn.type = 'button'; btn.addEventListener('click', () => open(e.index)); btn.setAttribute('aria-label', source.drillLabel(e.name)); }
+        btn.innerHTML = `<i style="background:${entryPaint(e, 1)}"></i><span>${esc(e.name)}</span><b>${source.legendValue(e, total, drill)}</b>`;
         li.appendChild(btn);
         legend.appendChild(li);
       });
     }
     function open(index) { drill = index; hideTip(); render(); }
     back.addEventListener('click', () => { drill = null; render(); });
-    anchor.listeners.push(render);
+    if (source.anchored) anchor.listeners.push(render);
     render();
   }
+
+  /* ---------- Promotion lift (sample): actual vs. projected through a promotion ---------- */
+  const PROMOS = [
+    { name: 'Holiday Glow Bowl', category: 'Bowling', share: 0.41 * 0.19, from: 8, to: 19, lift: d => 1.2 + rand() * 0.14 },
+    { name: 'Two-for-Tuesday Laser Tag', category: 'Laser Tag', share: 0.41 * 0.2, from: 3, to: 24, lift: d => (d.date.getDay() === 2 ? 1.62 + rand() * 0.18 : 1 + (rand() * 2 - 1) * 0.06) },
+  ].map(p => {
+    const list = [];
+    for (let i = -28; i <= -1; i += 1) {
+      const date = addDays(today, i);
+      const projected = dayRevenue(date, i) * p.share * jitter(0.04);
+      const d = { date, i, projected, weekend: date.getDay() === 0 || date.getDay() === 6 };
+      const k = list.length;
+      d.inPromo = k >= p.from && k <= p.to;
+      d.actual = projected * (d.inPromo ? p.lift(d) : k > p.to && k <= p.to + 3 ? 1.04 * jitter(0.04) : jitter(0.07));
+      list.push(d);
+    }
+    return { ...p, days: list };
+  });
+
+  function promoChart(root) {
+    const canvas = root.querySelector('canvas');
+    const cards = root.querySelector('[data-promo-cards]');
+    let promo = PROMOS[0];
+    // The promotion window: an even wash between the first and last day, edged by thin lines.
+    const promoBand = {
+      id: 'promoBand',
+      beforeDatasetsDraw(chart) {
+        const x = chart.scales.x, area = chart.chartArea;
+        if (!x || !area) return;
+        const x0 = x.getPixelForValue(promo.from), x1 = x.getPixelForValue(promo.to);
+        const c = chart.ctx;
+        c.save();
+        c.beginPath(); c.rect(area.left, area.top, area.right - area.left, area.bottom - area.top); c.clip();
+        c.fillStyle = col('p2', 0.12); c.fillRect(x0, area.top, x1 - x0, area.bottom - area.top);
+        c.strokeStyle = col('p2', 0.6); c.lineWidth = 1;
+        [x0, x1].forEach(px => { c.beginPath(); c.moveTo(px, area.top); c.lineTo(px, area.bottom); c.stroke(); });
+        c.restore();
+      },
+      afterDatasetsDraw(chart) {
+        const x = chart.scales.x, area = chart.chartArea;
+        if (!x || !area) return;
+        const mid = (x.getPixelForValue(promo.from) + x.getPixelForValue(promo.to)) / 2;
+        const c = chart.ctx;
+        c.save();
+        c.font = `600 11px ${Chart.defaults.font.family}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const text = promo.name;
+        const w = c.measureText(text).width + 16;
+        c.fillStyle = 'rgba(20, 20, 20, .94)'; c.strokeStyle = col('p2', 0.9); c.lineWidth = 1;
+        c.beginPath(); c.roundRect(mid - w / 2, area.top + 4, w, 20, 6); c.fill(); c.stroke();
+        c.fillStyle = INK; c.fillText(text, mid, area.top + 14);
+        c.restore();
+      },
+    };
+    const datasets = () => [
+      { label: 'Projected without promotion', data: promo.days.map(d => d.projected), borderColor: col('action'), backgroundColor: col('action'), borderWidth: 4, tension: 0.3, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, order: 2 },
+      {
+        label: `${promo.category} revenue`, data: promo.days.map(d => d.actual), borderColor: col('revenue'), backgroundColor: col('revenue'),
+        borderWidth: 4, tension: 0.3, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, order: 1,
+        // Shades the lift: where actual revenue runs above the projection.
+        fill: { target: 0, above: col('revenue', 0.34), below: 'transparent' },
+      },
+    ];
+    const chart = new Chart(canvas, {
+      type: 'line',
+      data: { labels: promo.days.map(label), datasets: datasets() },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: LOAD, devicePixelRatio: DPR,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 6 } },
+        scales: {
+          x: { grid: { display: false }, border: { color: GRID }, ticks: dayTicks(promo.days) },
+          y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: INK3, callback: v => moneyK(v), maxTicksLimit: 6 } },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            enabled: false,
+            external: externalTooltip(items => {
+              const d = promo.days[items[0].dataIndex];
+              const rows = [...items].reverse().map(it => ({ label: it.dataset.label, color: it.dataset.borderColor, value: money(it.raw) }));
+              const diff = d.actual - d.projected;
+              return tipTitle(longLabel(d), d.inPromo ? promo.name : '') + tipRows(rows)
+                + (d.inPromo ? tipTotal(`Lift: ${diff >= 0 ? '+' : '−'}${money(Math.abs(diff))}`) : '');
+            }),
+          },
+        },
+      },
+      plugins: [promoBand],
+    });
+    watchLeave(chart);
+
+    const renderCards = () => {
+      if (!cards) return;
+      const inside = promo.days.filter(d => d.inPromo);
+      const actual = inside.reduce((a, d) => a + d.actual, 0);
+      const projected = inside.reduce((a, d) => a + d.projected, 0);
+      const lift = actual - projected;
+      cards.querySelector('[data-k="actual"]').textContent = money(actual);
+      cards.querySelector('[data-k="projected"]').textContent = money(projected);
+      cards.querySelector('[data-k="lift"]').textContent = `+${money(lift)}`;
+      cards.querySelector('[data-k="pct"]').textContent = `+${(lift / projected * 100).toFixed(1)}%`;
+    };
+    root.querySelectorAll('[data-promo]').forEach(btn => btn.addEventListener('click', () => {
+      promo = PROMOS[Number(btn.dataset.promo)]; setPressed(btn.parentElement, btn);
+      chart.data.labels = promo.days.map(label);
+      chart.data.datasets.forEach((ds, k) => { const next = datasets()[k]; ds.data = next.data; ds.label = next.label; });
+      chart.options.scales.x.ticks = dayTicks(promo.days);
+      chart.update();
+      renderCards();
+    }));
+    renderCards();
+  }
+
 
   /* ---------- 3. Top attractions pie ---------- */
   function pieChart(root) {
@@ -600,7 +746,9 @@
       ? LABOR_TYPES.map((t, k) => ({
         label: t.name, color: col(t.color), data: labor.map(d => d.byType[k]), stack: 'h',
         backgroundColor: labor.map(d => fade(d, t.color, 0.92)), hoverBackgroundColor: labor.map(() => bevel(t.color, 0.85)),
-        borderRadius: 4, borderSkipped: false, borderWidth: 0, barPercentage: 0.82, categoryPercentage: 0.86,
+        // Like the app: default skipped bottom edge, so only the top of each stack is rounded.
+        borderColor: labor.map(d => (d.i > 0 ? bevel(t.color, 0.8, 0.42) : bevel(t.color, 0.8))), borderWidth: 1,
+        borderRadius: 4, barPercentage: 0.82, categoryPercentage: 0.86,
       }))
       : [{
         label: 'Projected hours', color: col('action'), data: labor.map(d => d.projected), stack: 'h',
@@ -729,7 +877,10 @@
   }
 
   /* ---------- Boot ---------- */
-  const builders = { revenue: revenueChart, donut: donutChart, pie: pieChart, weekly: weeklyChart, labor: laborOverview, budget: laborBudget };
+  const builders = {
+    revenue: revenueChart, donut: root => donutChart(root, revenueDonut), pie: pieChart, weekly: weeklyChart,
+    labor: laborOverview, budget: laborBudget, promo: promoChart, pipeline: root => donutChart(root, pipelineDonut),
+  };
   document.querySelectorAll('[data-chart]').forEach(root => {
     const build = builders[root.dataset.chart];
     if (build) whenVisible(root, () => build(root));

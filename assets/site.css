@@ -720,36 +720,6 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 }
 .feature-gap { padding-top: clamp(40px, 7vw, 90px) !important; }
 
-/* Centralized marketing operations: promotion pipeline board (sample). */
-.promo-board { display: grid; gap: 14px; }
-.promo-filter { display: flex; flex-wrap: wrap; gap: 6px; }
-.promo-filter button {
-  font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer;
-  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
-  border: 1px solid var(--line-2); background: rgba(5, 8, 20, .45);
-}
-.promo-filter button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #fff); }
-.promo-filter button[aria-pressed="true"] { background: #fff; color: #050711; border-color: #fff; }
-.promo-filter button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.promo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.promo {
-  --c: #fff; position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center;
-  padding: 14px 16px 14px 20px; border-radius: 14px; border: 1px solid var(--line-2);
-  box-shadow: 0 10px 28px -18px var(--c); background: rgba(5, 8, 20, .35);
-}
-.promo[hidden] { display: none; }
-.promo::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--c); }
-.promo h4 { margin: 0; font-size: 16px; font-weight: 600; color: #fff; }
-.promo p { margin: 0; font-size: 13px; color: var(--ink-3); grid-column: 1; }
-.promo-stage { grid-row: 1; grid-column: 2; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
-.promo-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
-.promo-steps { display: inline-flex; gap: 3px; }
-.promo-steps b { width: 22px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .14); }
-.promo-steps b.on { background: var(--c); }
-.promo-team { display: inline-flex; }
-.promo-team span { width: 24px; height: 24px; margin-left: -6px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #050711; background: var(--a, #fff); border: 2px solid #0b1224; }
-.promo-team span:first-child { margin-left: 0; }
-
 /* Metric cards: accent strip + colored glow, like the app's cards (no fill). */
 .metric-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .metric { position: relative; padding: 12px 14px 12px 16px; border-radius: 12px; border: 1px solid var(--line-2); box-shadow: 0 8px 26px -14px var(--c, #fff); }
