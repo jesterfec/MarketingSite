@@ -1,7 +1,7 @@
 /* Tirion Analytics — interactive product showcase.
    Recreates the Tirion Forecast app's Chart.js visuals (revenue chart with
    overlays and side legend, revenue breakdown doughnut, top attractions pie,
-   weekly forecast, labor overview, labor budgets) plus a marketing pipeline
+   weekly forecast, labor overview, budget gauges) plus a marketing task
    board, all with made-up sample data. Charts sit directly on the page: no
    card backgrounds, only the app's shadows. Each chart mounts when it
    scrolls into view so its load animation shows. */
@@ -18,6 +18,16 @@
     io.observe(el);
   }
   const setPressed = (group, button) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+
+  /* ---------- Marketing pipeline board (plain HTML, no Chart.js) ---------- */
+  document.querySelectorAll('[data-promo-board]').forEach(board => {
+    const cards = [...board.querySelectorAll('[data-stage]')];
+    board.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
+      const stage = btn.dataset.filter;
+      setPressed(btn.parentElement, btn);
+      cards.forEach(card => { card.hidden = stage !== 'all' && card.dataset.stage !== stage; });
+    }));
+  });
 
   if (!window.Chart) return;
   const Chart = window.Chart;
@@ -388,30 +398,6 @@
     center: (total, drill) => `<strong>${money(total)}</strong><span>${drill == null ? 'Total Revenue' : esc(DEPTS[drill].name)}</span>`,
     legendValue: (e, total) => pct(e.value / total),
     drillLabel: name => `Show ${name} categories`,
-  };
-
-  /* Promotion pipeline (sample): promotions by stage, drilling into each stage's promotions. */
-  const STAGES = [
-    { name: 'Brainstorm', color: 'p8', promos: [['Arcade Ticket Frenzy', 3, 1], ['Summer Camp Packages', 4, 0], ['Glow Golf Nights', 2, 1], ['Teacher Appreciation Week', 3, 0]] },
-    { name: 'Build', color: 'p2', promos: [['Birthday Party Refresh', 6, 2], ['Family Four-Pack', 6, 2], ['Loyalty Double Points', 7, 4], ['Field Trip Fridays', 5, 1]] },
-    { name: 'Active', color: 'revenue', promos: [['Holiday Glow Bowl', 8, 7], ['Gift Card Bonus', 5, 5], ['Weeknight Wristbands', 6, 6]] },
-    { name: 'Review', color: 'p1', promos: [['Two-for-Tuesday Laser Tag', 8, 8], ['Black Friday Bundle', 7, 7]] },
-  ];
-  const TONES = [1, 1.25, 0.78, 1.45, 0.62, 1.12];
-  const pipelineDonut = {
-    anchored: false,
-    entries: drill => (drill == null
-      ? STAGES.map((s, i) => ({ name: s.name, value: s.promos.length, color: s.color, index: i }))
-      : STAGES[drill].promos.map(([name, tasks, done], j) => ({ name, value: tasks, done, color: STAGES[drill].color, tone: TONES[j % TONES.length] }))),
-    fmt: v => `${v}`,
-    sliceText: v => `${v}`,
-    totalText: (t, drill) => (drill == null ? `Total: ${t} promotions` : `Total: ${t} tasks`),
-    center: (total, drill, entries) => (drill == null
-      ? `<strong>${total}</strong><span>Promotions</span>`
-      : `<strong>${entries.reduce((a, e) => a + e.done, 0)}/${total}</strong><span>${esc(STAGES[drill].name)} tasks done</span>`),
-    legendValue: (e, total, drill) => (drill == null ? `${e.value}` : `${e.done}/${e.value}`),
-    drillLabel: name => `Show ${name} promotions`,
-    tipFmt: drill => (drill == null ? v => `${v} promotion${v === 1 ? '' : 's'}` : v => `${v} tasks`),
   };
 
   function donutChart(root, source = revenueDonut) {
@@ -790,7 +776,6 @@
       });
     }
     const current = weeks.findIndex(x => x.current);
-    const histYear = today.getFullYear() - 1;
     const wkLabel = x => `Week of ${MONTHS[x.start.getMonth()]} ${x.start.getDate()}`;
     // Marks the week with a booked event, like an event pinned in the app.
     const eventMarker = {
@@ -818,7 +803,6 @@
       data: {
         labels: weeks.map(x => `${MONTHS[x.start.getMonth()]} ${x.start.getDate()}`),
         datasets: [
-          { type: 'line', key: 'history', label: `${histYear} Revenue`, data: weeks.map(x => x.lastYear), borderColor: col('revenue', 0.32), backgroundColor: col('revenue', 0.32), borderWidth: 3, tension: 0.3, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, order: 3 },
           { type: 'line', key: 'projected', label: 'Projected', data: weeks.map(x => x.projected), borderColor: col('action'), backgroundColor: col('action'), borderWidth: 4, tension: 0.3, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, order: 1 },
           {
             type: 'bar', key: 'actual', label: 'Actual', data: weeks.map(x => x.actual ?? x.projected),
@@ -939,92 +923,10 @@
     renderLegend();
   }
 
-  /* ---------- 6. Labor budgets (hours mirrored over cost) ---------- */
-  function laborBudget(root) {
-    const canvas = root.querySelector('canvas');
-    let mode = 'both';
-    const maxHours = Math.ceil(Math.max(...labor.map(d => Math.max(d.projected, d.scheduled, d.worked || 0))) / 100) * 100;
-    const maxCost = Math.ceil(Math.max(...labor.map(d => Math.max(d.budget, d.projectedCost, d.scheduledCost, d.workedCost || 0))) / 2000) * 2000;
-    const KINDS = [
-      { key: 'projected', name: 'Projected', color: 'p1', hours: d => d.projected, cost: d => d.projectedCost },
-      { key: 'scheduled', name: 'Scheduled', color: 'p2', hours: d => d.scheduled, cost: d => d.scheduledCost },
-      { key: 'worked', name: 'Worked', color: 'p3', hours: d => d.worked, cost: d => d.workedCost },
-    ];
-    const bar = (key, a) => ({ color: col(key), backgroundColor: col(key, a), hoverBackgroundColor: col(key), borderColor: bevel(key, 0.8, a), borderWidth: 1, borderRadius: 2, barPercentage: 1, categoryPercentage: 0.78 });
-    const datasets = () => {
-      const out = [];
-      if (mode !== 'costs') KINDS.forEach(k => out.push({ label: `${k.name} Hours`, unit: 'h', data: labor.map(k.hours), stack: k.key, yAxisID: 'yHours', ...bar(k.color, 0.88) }));
-      if (mode !== 'hours') {
-        const sign = mode === 'both' ? -1 : 1;
-        out.push({ label: 'Labor Budget', unit: '$', budget: true, data: labor.map(d => sign * d.budget), stack: 'budget', yAxisID: 'yCosts', ...bar('p4', 0.88) });
-        KINDS.forEach(k => out.push({ label: `${k.name} Cost`, unit: '$', data: labor.map(d => (k.cost(d) == null ? null : sign * k.cost(d))), stack: k.key, yAxisID: 'yCosts', ...bar(k.color, 0.6) }));
-      }
-      return out;
-    };
-    const scales = () => {
-      const x = { stacked: true, grid: { display: false }, border: { display: false }, ticks: dayTicks(labor) };
-      const hours = { position: 'left', stacked: true, min: mode === 'both' ? -maxHours : 0, max: maxHours, display: mode !== 'costs',
-        grid: { color: ctx => (ctx.tick.value === 0 ? 'rgba(245,247,255,.55)' : GRID) }, border: { display: false },
-        ticks: { color: INK3, maxTicksLimit: 9, callback: v => (v > 0 ? `${v} h` : v === 0 ? '0' : '') } };
-      const costs = { position: mode === 'both' ? 'right' : 'left', stacked: true, min: mode === 'both' ? -maxCost : 0, max: maxCost, display: mode !== 'hours',
-        grid: mode === 'costs' ? { color: GRID } : { drawOnChartArea: false }, border: { display: false },
-        ticks: { color: INK3, maxTicksLimit: 9, callback: v => (mode === 'both' ? (v < 0 ? moneyK(-v) : '') : moneyK(v)) } };
-      return { x, yHours: hours, yCosts: costs };
-    };
-    // Budget percent under each budget bar's tip, as the app prints while editing.
-    const budgetLabels = {
-      id: 'budgetLabels',
-      afterDatasetsDraw(chart) {
-        const index = chart.data.datasets.findIndex(ds => ds.budget);
-        if (index < 0 || chart.width < 520) return;
-        const c = chart.ctx;
-        c.save();
-        c.font = `600 10px ${Chart.defaults.font.family}`; c.fillStyle = INK; c.textAlign = 'center';
-        c.shadowColor = SUNKEN; c.shadowBlur = 4;
-        chart.getDatasetMeta(index).data.forEach((el, i) => {
-          const down = mode === 'both';
-          c.textBaseline = down ? 'top' : 'bottom';
-          c.fillText(`${Math.round(labor[i].budgetPct * 100)}%`, el.x, el.y + (down ? 4 : -4));
-        });
-        c.restore();
-      },
-    };
-    const chart = new Chart(canvas, {
-      type: 'bar',
-      data: { labels: laborLabels, datasets: datasets() },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: LOAD, devicePixelRatio: DPR,
-        interaction: { mode: 'index', intersect: false },
-        scales: scales(),
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            enabled: false,
-            external: externalTooltip(items => {
-              const d = labor[items[0].dataIndex];
-              const rows = items.filter(it => it.raw != null).map(it => ({
-                label: it.dataset.label, color: it.dataset.color,
-                value: it.dataset.unit === 'h' ? `${it.raw} h` : money(Math.abs(it.raw)),
-              }));
-              const budget = mode !== 'hours' ? tipTotal(`Budget: ${Math.round(d.budgetPct * 100)}% of projected revenue`) : '';
-              return tipTitle(longLabel(d), d.i > 0 ? 'Projected' : d.i === 0 ? 'Today' : '') + tipRows(rows) + budget;
-            }),
-          },
-        },
-      },
-      plugins: [bandPlugin('todayBand', () => laborToday, () => TODAY_FILL), budgetLabels],
-    });
-    watchLeave(chart);
-    root.querySelectorAll('[data-budget-mode]').forEach(btn => btn.addEventListener('click', () => {
-      mode = btn.dataset.budgetMode; setPressed(btn.parentElement, btn);
-      chart.data.datasets = datasets(); chart.options.scales = scales(); chart.update();
-    }));
-  }
-
   /* ---------- Boot ---------- */
   const builders = {
     revenue: revenueChart, donut: root => donutChart(root, revenueDonut), pie: pieChart, weekly: weeklyChart,
-    labor: laborOverview, budget: laborBudget, promo: promoChart, pipeline: root => donutChart(root, pipelineDonut),
+    labor: laborOverview, promo: promoChart,
     gauges: gaugeCharts,
   };
   document.querySelectorAll('[data-chart]').forEach(root => {

@@ -755,6 +755,39 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 .donut-legend b { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) { .donut-legend { grid-template-columns: 1fr; } }
 
+/* Centralized marketing operations: promotion pipeline board (sample). */
+.promo-board { display: grid; gap: 14px; }
+.promo-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.promo-filter button {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: rgba(5, 8, 20, .45);
+}
+.promo-filter button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #fff); }
+.promo-filter button[aria-pressed="true"] { background: #fff; color: #050711; border-color: #fff; }
+.promo-filter button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.promo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.promo {
+  --c: #fff; position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center;
+  padding: 14px 16px 14px 20px; border-radius: 14px; border: 1px solid var(--line-2);
+  box-shadow: 0 10px 28px -18px var(--c); background: rgba(5, 8, 20, .35);
+}
+.promo[hidden] { display: none; }
+.promo::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--c); }
+.promo h4 { margin: 0; font-size: 16px; font-weight: 600; color: #fff; }
+.promo p { margin: 0; font-size: 13px; color: var(--ink-3); grid-column: 1; }
+.promo-stage { grid-row: 1; grid-column: 2; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.promo-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
+.promo-steps { display: inline-flex; gap: 3px; }
+.promo-steps b { width: 22px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .14); }
+.promo-steps b.on { background: var(--c); }
+.promo-team { display: inline-flex; }
+.promo-team span { width: 24px; height: 24px; margin-left: -6px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #050711; background: var(--a, #fff); border: 2px solid #0b1224; }
+.promo-team span:first-child { margin-left: 0; }
+
+/* Drill-down back button sits inside the chart box so it adds no height */
+.chart-box > .donut-back { position: absolute; top: 0; left: 0; z-index: 2; }
+
 /* Chart meta row: back button left, anchor date right */
 .chart-meta { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 34px; margin-bottom: 6px; }
 .chart-meta .donut-back { margin-right: auto; }
@@ -777,6 +810,7 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 .access-block .plain-list { display: inline-grid; text-align: left; }
 
 /* Budget gauges */
+.feature-row--wide { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
 .feature-row--wide.feature-row--flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
 .budget-summary { margin: 0; font-size: 14px; color: var(--ink-2); }
 .budget-summary strong { color: #fff; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -790,7 +824,7 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 .gauge__center em { display: block; font-style: normal; font-weight: 600; font-size: 11.5px; margin-top: 1px; }
 .gauge figcaption { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; font-size: 13px; color: var(--ink-2); text-align: center; }
 .gauge figcaption i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
-@media (max-width: 920px) { .feature-row--wide.feature-row--flip { grid-template-columns: 1fr; } }
+@media (max-width: 920px) { .feature-row--wide, .feature-row--wide.feature-row--flip { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .gauge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* What you get / how to get it (landing page) */
