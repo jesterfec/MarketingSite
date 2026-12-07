@@ -1,102 +1,182 @@
 /* Tirion Analytics — one feature at a time.
-   Each [data-scene] holds a sticky "pin" sized to its feature. A feature scrolls in at
-   normal speed and fades in from the bottom of the screen, holds briefly in the middle
-   while drifting slowly, then scrolls on and fades out toward the top. The hold is kept
-   short (about a tenth of a screen of scrolling) so the page needs far less mouse-wheel
-   travel than a full-screen scroll story. Scenes too tall to fit the screen (most
-   phones) scroll normally and just fade at the edges; visitors who prefer reduced
-   motion get the plain page. */
+   The feature sections are gathered into a "track" with a full-screen sticky "stage".
+   While the stage is on screen, scrolling only picks which feature is showing: each
+   feature owns a fixed stretch of scroll (STEP), during which it sits in the center
+   and drifts very slowly. Crossing into the next stretch triggers a timed animation —
+   the old feature fades out quickly, the new one rises and fades in — and that
+   animation always plays to the end, even if the visitor stops scrolling halfway.
+   If any feature is too tall for the screen (most phones), the features stay as
+   ordinary blocks that animate in once as they scroll into view. Visitors who prefer
+   reduced motion get the plain page. */
 (() => {
-  const scenes = [...document.querySelectorAll('[data-scene]')].map(el => ({
-    el, pin: el.querySelector('.scene-pin'), body: el.querySelector('.scene-body'),
-    top: 0, pinH: 0, stick: 0, on: false, edge: false,
-  }));
-  if (!scenes.length) return;
+  const sections = [...document.querySelectorAll('[data-scene]')];
+  if (!sections.length) return;
+  const scenes = sections.map(el => ({ el, body: el.querySelector('.scene-body'), anim: null, seen: false }));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
-  const HOLD = 0.11;     // scroll, in screen heights, that a feature holds in the middle (was 0.55)
-  const FADE = 0.16;     // screen heights over which a feature fades in or out
-  const ENTER = 0.96;    // fade-in starts when the feature top rises past this fraction of the screen
-  const TOP_SAFE = 84;   // keep clear of the fixed "Get a quote" button
-  let vh = 0, gap = 0, drift = 0, ticking = false;
+  const STEP = 0.75;        // scroll, in screen heights, each feature stays in the center
+  const DRIFT = 0.07;       // how far, in screen heights, a feature drifts over its whole stretch
+  const ENTER_AT = 0.35;    // first feature appears once the stage top rises above this fraction
+  const EXIT_AT = 0.65;     // last feature leaves once the stage bottom rises above this fraction
+  const IN_MS = 520, IN_DELAY = 110, IN_RISE = 56;   // arriving feature
+  const OUT_MS = 240, OUT_RISE = 36;                 // leaving feature
+  const EASE_IN = 'cubic-bezier(.2,.7,.2,1)', EASE_OUT = 'cubic-bezier(.4,0,1,1)';
+  const TOP_SAFE = 84;      // keep clear of the fixed "Get a quote" button
+
+  let mode = 'off';         // 'stage' | 'flow' | 'off'
+  let track = null, stage = null;
+  let vh = 0, trackTop = 0, cur = -1, lastY = window.scrollY, ticking = false;
+
+  // ---------- building and tearing down the stage ----------
+  const consecutive = sections.every((el, i) => i === 0 || el.previousElementSibling === sections[i - 1]);
+
+  function buildStage() {
+    track = document.createElement('div');
+    track.className = 'scene-track';
+    stage = document.createElement('div');
+    stage.className = 'scene-stage';
+    track.appendChild(stage);
+    sections[0].before(track);
+    sections.forEach(el => { el.classList.add('in-stage'); stage.appendChild(el); });
+  }
+
+  function teardownStage() {
+    if (!track) return;
+    sections.forEach(el => { el.classList.remove('in-stage'); track.before(el); });
+    track.remove();
+    track = stage = null;
+  }
+
+  function reset(s) {
+    if (s.anim) { s.anim.cancel(); s.anim = null; }
+    s.el.style.opacity = s.el.style.visibility = s.el.style.transform = '';
+    s.body.style.transform = '';
+  }
 
   function layout() {
     vh = window.innerHeight;
-    gap = Math.round(Math.min(30, Math.max(18, vh * 0.03)));
-    drift = Math.min(18, vh * 0.02);
-    const enabled = !reduce.matches;
-    root.classList.toggle('has-scenes', enabled);
-    scenes.forEach(s => {
-      // The body keeps its natural height inside the pin, so it can be measured in place.
-      const pinH = s.body.offsetHeight + gap * 2;
-      const fits = enabled && pinH <= vh - TOP_SAFE;
-      s.on = fits;
-      s.edge = enabled && !fits;
-      s.el.classList.toggle('is-pinned', fits);
-      if (fits) {
-        s.pinH = pinH;
-        s.stick = Math.max(TOP_SAFE, Math.round((vh - pinH) / 2)); // centered while it holds
-        s.el.style.height = `${Math.round(pinH + vh * HOLD)}px`;
-        s.pin.style.height = `${pinH}px`;
-        s.pin.style.top = `${s.stick}px`;
-      } else {
-        s.pinH = 0;
-        s.stick = 0;
-        s.el.style.height = '';
-        s.pin.style.height = '';
-        s.pin.style.top = '';
-        s.body.style.transform = '';
-      }
-      if (!enabled) { s.body.style.opacity = ''; s.body.style.visibility = ''; }
-    });
-    scenes.forEach(s => { s.top = s.el.getBoundingClientRect().top + window.scrollY; });
+    const wanted = reduce.matches ? 'off'
+      : (consecutive && scenes.every(s => s.body.offsetHeight <= vh - TOP_SAFE * 2 + 40)) ? 'stage' : 'flow';
+    root.classList.toggle('has-scenes', wanted !== 'off');
+
+    if (wanted !== mode) {
+      scenes.forEach(reset);
+      if (mode === 'stage') teardownStage();
+      if (wanted === 'stage') buildStage();
+      mode = wanted;
+      cur = -1;
+      if (mode === 'stage') scenes.forEach(s => hide(s));
+      if (mode === 'flow') scenes.forEach(s => { if (!s.seen) hide(s); });
+    }
+
+    if (mode === 'stage') {
+      stage.style.height = `${vh}px`;
+      // Every feature gets exactly one STEP. The first one's STEP includes the stage
+      // sliding up into place and the last one's includes it starting to slide away,
+      // so the stuck stretch is shortened by those two amounts.
+      const stuck = scenes.length * vh * STEP - (ENTER_AT + (1 - EXIT_AT)) * vh;
+      track.style.height = `${Math.round(vh + Math.max(0, stuck))}px`;
+      trackTop = track.getBoundingClientRect().top + window.scrollY;
+    }
     update();
   }
 
-  // Fade in as the feature's top comes up from the bottom edge; fade out as its
-  // bottom goes up under the top edge. Fully visible whenever it's comfortably on screen.
-  function opacity(top, bottom) {
-    const band = vh * FADE;
-    const fadeIn = (vh * ENTER - top) / band;
-    const fadeOut = (bottom - TOP_SAFE) / band;
-    return Math.max(0, Math.min(1, fadeIn, fadeOut));
+  // ---------- timed animations (Web Animations API) ----------
+  function hide(s) {
+    if (s.anim) { s.anim.cancel(); s.anim = null; }
+    s.el.style.opacity = '0';
+    s.el.style.visibility = 'hidden';
+    s.el.style.transform = '';
   }
 
-  function paint(s, op) {
-    s.body.style.opacity = op >= 1 ? '' : op.toFixed(3);
-    s.body.style.visibility = op < 0.01 ? 'hidden' : '';
+  function animateIn(s, dir, delay) {
+    const from = s.anim ? getComputedStyle(s.el) : null;
+    const startOp = from ? from.opacity : '0';
+    const startTf = from && from.transform !== 'none' ? from.transform : `translateY(${dir * IN_RISE}px)`;
+    if (s.anim) s.anim.cancel();
+    s.el.style.visibility = '';
+    s.el.style.opacity = '1';
+    s.el.style.transform = '';
+    s.anim = s.el.animate(
+      [{ opacity: startOp, transform: startTf }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: IN_MS, delay, easing: EASE_IN, fill: 'backwards' });
+    s.anim.onfinish = () => { s.anim = null; };
   }
 
+  function animateOut(s, dir) {
+    const cs = getComputedStyle(s.el);
+    const startOp = cs.opacity, startTf = cs.transform !== 'none' ? cs.transform : 'translateY(0)';
+    if (s.anim) s.anim.cancel();
+    s.el.style.opacity = '0';
+    s.anim = s.el.animate(
+      [{ opacity: startOp, transform: startTf }, { opacity: 0, transform: `translateY(${-dir * OUT_RISE}px)` }],
+      { duration: OUT_MS, easing: EASE_OUT });
+    s.anim.onfinish = () => { s.anim = null; s.el.style.visibility = 'hidden'; };
+  }
+
+  function show(next, dir) {
+    if (next === cur) return;
+    const prev = cur;
+    cur = next;
+    const n = scenes.length;
+    const prevOn = prev >= 0 && prev < n, nextOn = next >= 0 && next < n;
+    scenes.forEach((s, i) => { if (i !== prev && i !== next && s.el.style.visibility !== 'hidden') hide(s); });
+    if (prevOn) animateOut(scenes[prev], dir);
+    if (nextOn) animateIn(scenes[next], dir, prevOn ? IN_DELAY : 0);
+  }
+
+  // ---------- scroll ----------
   function update() {
     ticking = false;
     const y = window.scrollY;
-    const hold = vh * HOLD;
-    scenes.forEach(s => {
-      if (s.edge) {
-        const r = s.body.getBoundingClientRect();
-        if (r.top > vh * 1.2 || r.bottom < -vh * 0.2) return;
-        return paint(s, opacity(r.top, r.bottom));
-      }
-      if (!s.on) return;
-      const top = s.top - y;                                        // scene top relative to the screen
-      if (top > vh * 1.5 || top < -(s.pinH + hold + vh)) return;
-      const t = Math.min(Math.max((s.stick - top) / hold, 0), 1);   // progress through the hold
-      const pinTop = top > s.stick ? top : (top < s.stick - hold ? top + hold : s.stick);
-      const shift = (0.5 - t) * 2 * drift;                          // slow drift while holding
-      s.body.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
-      const bodyTop = pinTop + gap + shift;
-      paint(s, opacity(bodyTop, bodyTop + s.pinH - gap * 2));
-    });
+    const dir = y >= lastY ? 1 : -1;
+    lastY = y;
+    if (mode !== 'stage') return;
+
+    const n = scenes.length, stepPx = vh * STEP;
+    // One timeline: it starts when the stage top reaches ENTER_AT and every feature
+    // owns exactly one STEP of it, so all of them stay on screen equally long.
+    const p = (y - (trackTop - vh * ENTER_AT)) / stepPx;
+    const idx = p < 0 ? -1 : (p < n ? Math.floor(p) : n);
+    show(idx, dir);
+
+    // Very slow drift for the feature in the center.
+    if (idx >= 0 && idx < n) {
+      const f = Math.min(Math.max(p - idx, 0), 1);
+      scenes[idx].body.style.transform = `translate3d(0, ${((0.5 - f) * vh * DRIFT).toFixed(1)}px, 0)`;
+    }
   }
 
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', request, { passive: true });
+
+  // ---------- phones / tall features: animate in once when scrolled into view ----------
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      const s = scenes.find(x => x.el === e.target);
+      if (!s || mode !== 'flow' || s.seen || !e.isIntersecting) return;
+      s.seen = true;
+      animateIn(s, 1, 0);
+    }), { rootMargin: '0px 0px -12% 0px' });
+    sections.forEach(el => io.observe(el));
+  } else {
+    scenes.forEach(s => { s.seen = true; });
+  }
+
+  // ---------- links to a feature (e.g. fec.html#labor) jump to its stretch ----------
+  function goToHash() {
+    if (mode !== 'stage' || !location.hash) return;
+    const i = sections.findIndex(el => '#' + el.id === location.hash);
+    if (i >= 0) window.scrollTo(0, Math.round(trackTop - vh * ENTER_AT + (i + 0.5) * vh * STEP));
+  }
+  window.addEventListener('hashchange', goToHash);
+
   let resizeTimer;
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 120); });
   reduce.addEventListener?.('change', layout);
   // Charts and fonts change heights after load, so measure again once they settle.
-  window.addEventListener('load', () => setTimeout(layout, 300));
+  window.addEventListener('load', () => setTimeout(() => { layout(); goToHash(); }, 300));
   if ('ResizeObserver' in window) {
     let roTimer;
     const ro = new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(layout, 150); });

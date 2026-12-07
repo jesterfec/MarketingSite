@@ -879,15 +879,19 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 
 /* ---------- FEC: one feature at a time (assets/scenes.js) ----------
    Without the script, or when a feature is too tall for the screen, scenes are ordinary
-   blocks with spacing. When pinned, the feature holds in the middle of the screen. */
+   blocks with spacing. Otherwise the script moves them into a full-screen sticky stage,
+   stacked on top of each other, and shows one at a time. */
 .feature-scene { position: relative; }
-.feature-scene:not(.is-pinned) { padding: clamp(28px, 4vw, 48px) 0; }
+.feature-scene:not(.in-stage) { padding: clamp(28px, 4vw, 48px) 0; }
 .feature-scene .feature-row { margin-top: 0; }
-.feature-scene.is-pinned .scene-pin {
-  position: sticky; top: 0;
+.scene-track { position: relative; }
+.scene-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.feature-scene.in-stage {
+  position: absolute; inset: 0;
   display: flex; flex-direction: column; justify-content: center;
+  will-change: opacity, transform;
 }
-.feature-scene.is-pinned .scene-body { width: 100%; will-change: opacity, transform; }
+.feature-scene.in-stage .scene-body { width: 100%; will-change: transform; }
 
 /* Headings that have room to sit on one line */
 .feature-head h2 { max-width: none; }
