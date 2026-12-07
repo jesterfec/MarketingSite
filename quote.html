@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050711">
+  <title>Get a Quote | Tirion Analytics</title>
+  <meta name="description" content="Request a quote for Tirion Forecast, the web-based revenue and labor projection software for family entertainment centers. Tell us about your business and our team will reach out.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400..700&display=swap">
+  <link rel="stylesheet" href="assets/site.css?v=15">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="page-legal" data-theme="blue">
+  <a class="skip" href="#main">Skip to content</a>
+  <a class="quote-cta" href="/quote" aria-current="page">Get a quote</a>
+
+  <div class="scene" aria-hidden="true">
+    <canvas id="waves"></canvas>
+    <canvas id="prism"></canvas>
+    <div class="scrim"></div>
+    <div class="vignette"></div>
+    <div class="veil"></div>
+  </div>
+
+  <div class="site">
+    <main id="main">
+      <section class="legal-hero">
+        <div class="wrap">
+          <a class="legal-logo" href="/"><img src="assets/tirion-logo-white.svg" alt="Tirion Analytics home" width="220" height="78"></a>
+          <p class="kicker">Get a quote</p>
+          <h1>Let's talk about your center.</h1>
+          <p class="lede">Tell us a little about your business. A member of the Tirion team will reach out to walk you through Tirion Forecast and put together pricing for your locations.</p>
+        </div>
+      </section>
+
+      <div class="wrap quote-layout">
+        <form class="doc glass contact-form" action="/api/contact" method="post" data-contact-form="quote" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="quote-name">Full name</label>
+              <input id="quote-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="quote-name-error">
+              <p class="field-error" id="quote-name-error" hidden>Enter your name.</p>
+            </div>
+            <div class="field">
+              <label for="quote-company">Company</label>
+              <input id="quote-company" name="company" type="text" autocomplete="organization" required maxlength="160" aria-describedby="quote-company-error">
+              <p class="field-error" id="quote-company-error" hidden>Enter your company name.</p>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="quote-email">Work email</label>
+              <input id="quote-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="quote-email-error">
+              <p class="field-error" id="quote-email-error" hidden>Enter a valid email address.</p>
+            </div>
+            <div class="field">
+              <label for="quote-phone">Phone <span class="optional">(optional)</span></label>
+              <input id="quote-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="quote-venue">Type of business</label>
+              <select id="quote-venue" name="venue" required aria-describedby="quote-venue-error">
+                <option value="">Choose one</option>
+                <option>Family entertainment center</option>
+                <option>Amusement or theme park</option>
+                <option>Bowling center</option>
+                <option>Arcade</option>
+                <option>Trampoline or adventure park</option>
+                <option>Other</option>
+              </select>
+              <p class="field-error" id="quote-venue-error" hidden>Choose your type of business.</p>
+            </div>
+            <div class="field">
+              <label for="quote-locations">Number of locations</label>
+              <select id="quote-locations" name="locations" required aria-describedby="quote-locations-error">
+                <option value="">Choose one</option>
+                <option>1</option>
+                <option>2 to 5</option>
+                <option>6 to 10</option>
+                <option>More than 10</option>
+              </select>
+              <p class="field-error" id="quote-locations-error" hidden>Choose how many locations you have.</p>
+            </div>
+          </div>
+
+          <fieldset class="field checks">
+            <legend>What are you interested in? <span class="optional">(optional)</span></legend>
+            <label><input type="checkbox" name="interest" value="Revenue Projections"> Revenue Projections</label>
+            <label><input type="checkbox" name="interest" value="Labor Projections"> Labor Projections</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="quote-notes">Anything else we should know? <span class="optional">(optional)</span></label>
+            <textarea id="quote-notes" name="notes" rows="5" maxlength="3500"></textarea>
+          </div>
+
+          <!-- Without JavaScript the server still receives the email and this summary. -->
+          <noscript><input type="hidden" name="message" value="Quote request (sent without JavaScript; see sender email)."></noscript>
+
+          <!-- Left empty by people; filled in by spam bots. -->
+          <div class="field-trap" aria-hidden="true">
+            <label for="quote-website">Website</label>
+            <input id="quote-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <!-- Cloudflare Turnstile spam check; usually passes on its own without a puzzle. -->
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAF9BDXmv4wA5AN0O" data-theme="dark"></div>
+
+          <div class="contact-actions">
+            <button class="btn btn-primary" type="submit">Request a quote</button>
+            <p class="contact-status" role="status" aria-live="polite" data-contact-status></p>
+          </div>
+
+          <p class="contact-note">We use what you send only to contact you about Tirion. See our <a href="/compliance#privacy">Privacy Policy</a>.</p>
+        </form>
+
+        <aside class="doc glass quote-aside" aria-labelledby="quote-aside-title">
+          <h2 id="quote-aside-title">What you get with Tirion Forecast</h2>
+          <ul class="plain-list">
+            <li><strong>Revenue Projections</strong>: daily projected revenue compared with your actual results and prior years, by store and department.</li>
+            <li><strong>Labor Projections</strong>: projected labor hours and costs for each pay period, compared with your schedule, hours worked, and labor budget.</li>
+            <li><strong>Web-based access</strong>: sign in from any modern browser with a secure passkey. Nothing to install.</li>
+            <li><strong>Onboarding</strong>: we connect your daily sales reports and supported payroll data, then set up your stores and users.</li>
+          </ul>
+          <p>Already a customer? <a href="https://app.tirionanalyticsusa.com/">Sign in to Tirion</a>. Have a general question? <a href="/contact">Contact us</a>.</p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <img src="assets/tirion-logo-white.svg" alt="Tirion Analytics" width="180" height="64">
+          <p>Web-based software that projects revenue, plans labor, and compares results with your history.</p>
+        </div>
+        <div>
+          <h4>Platforms</h4>
+          <ul>
+            <li><a href="/fec">Family Entertainment Centers</a></li>
+            <li><span class="footer-soon">Retail (coming soon)</span></li>
+            <li><span class="footer-soon">Restaurant (coming soon)</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="/compliance#terms">Terms of Service</a></li>
+            <li><a href="/compliance#privacy">Privacy Policy</a></li>
+            <li><a href="/compliance#cookies">Cookie Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Trust</h4>
+          <ul>
+            <li><a href="/compliance#security">Security &amp; Data Handling</a></li>
+            <li><a href="/compliance#accessibility">Accessibility</a></li>
+            <li><a href="/contact">Contact us</a></li>
+            <li><a href="/">Home</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <span>&copy; 2026 Tirion Analytics. All rights reserved.</span>
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause background motion</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/background.js?v=4"></script>
+  <script src="assets/site.js?v=6"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</body>
+</html>

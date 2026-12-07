@@ -66,10 +66,28 @@
     const status = form.querySelector('[data-contact-status]');
     const button = form.querySelector('button[type="submit"]');
     const show = (text, kind) => { status.textContent = text; status.className = 'contact-status' + (kind ? ` is-${kind}` : ''); };
-    const fields = [
-      [form.elements.email, v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)],
-      [form.elements.message, v => v.length > 0],
-    ];
+    const isQuote = form.dataset.contactForm === 'quote';
+    // Every required field is checked; email fields must look like an address.
+    const fields = [...form.querySelectorAll('[required]')].map(input => [
+      input, input.type === 'email' ? v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v => v.length > 0,
+    ]);
+    // A quote request travels as one readable message, so /api/contact needs no changes.
+    const quoteMessage = () => {
+      const val = name => (form.elements[name]?.value || '').trim();
+      const lines = [
+        'QUOTE REQUEST',
+        `Name: ${val('name')}`,
+        `Company: ${val('company')}`,
+        `Email: ${val('email')}`,
+        `Phone: ${val('phone') || 'Not provided'}`,
+        `Business type: ${val('venue')}`,
+        `Locations: ${val('locations')}`,
+        `Interested in: ${[...form.querySelectorAll('input[name="interest"]:checked')].map(i => i.value).join(', ') || 'Not specified'}`,
+        '',
+        val('notes') ? `Notes:\n${val('notes')}` : 'Notes: none',
+      ];
+      return lines.join('\n').slice(0, 5000);
+    };
     const params = new URLSearchParams(location.search);
     if (params.has('sent')) show('Thanks, your message was sent.', 'ok');
     if (params.has('error')) show('Sorry, your message could not be sent. Please try again.', 'error');
@@ -94,7 +112,7 @@
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             email: form.elements.email.value.trim(),
-            message: form.elements.message.value.trim(),
+            message: isQuote ? quoteMessage() : form.elements.message.value.trim(),
             website: form.elements.website.value,
             'cf-turnstile-response': form.elements['cf-turnstile-response']?.value || '',
           }),
@@ -102,7 +120,8 @@
         code = res.status;
         if (!res.ok) throw new Error('send failed');
         form.reset();
-        show('Thanks, your message was sent. We will reply to the email address you provided.', 'ok');
+        show(isQuote ? 'Thanks, your quote request was sent. Our team will reach out at the email address you provided.'
+          : 'Thanks, your message was sent. We will reply to the email address you provided.', 'ok');
       } catch {
         show(code === 429 ? 'Too many messages in a short time. Please wait a minute and try again.'
           : code === 403 ? 'Please complete the verification check above, then send again.'

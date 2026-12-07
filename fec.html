@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050711">
   <title>Family Entertainment Centers | Tirion Analytics</title>
-  <meta name="description" content="Tirion for family entertainment centers: live revenue and profit by attraction, projected performance, and shift-by-shift staffing recommendations for amusement parks, bowling centers, and arcades.">
+  <meta name="description" content="Tirion Forecast for family entertainment centers: web-based revenue projections by store and department, revenue breakdowns, and labor projections compared with your schedule, hours worked, and labor budget.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400..700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=14">
+  <link rel="stylesheet" href="assets/site.css?v=15">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-theme="blue">
   <a class="skip" href="#main">Skip to content</a>
+  <a class="quote-cta" href="/quote">Get a quote</a>
 
   <div class="scene" aria-hidden="true">
     <canvas id="waves"></canvas>
@@ -37,8 +38,8 @@
           </a>
           <div class="masthead-copy">
             <p class="hero-eyebrow">Intelligence for family entertainment centers</p>
-            <h1 class="hero-title">Know what every attraction earns. Staff every shift with confidence.</h1>
-            <p class="lede">Live revenue intelligence and staffing forecasts for amusement parks, bowling centers, arcades, and family entertainment centers.</p>
+            <h1 class="hero-title">Know what every day will earn. Staff every shift with confidence.</h1>
+            <p class="lede">Tirion Forecast projects your revenue and labor needs, then measures every day against your history, your schedule, and your budget. Built for amusement parks, bowling centers, arcades, and family entertainment centers.</p>
           </div>
         </div>
         <div class="masthead-cta">
@@ -48,52 +49,179 @@
         </div>
       </header>
 
-      <!-- Access -->
+      <!-- What you get -->
       <section class="section" id="access" aria-labelledby="access-title">
         <div class="wrap reveal">
-          <h2 id="access-title">Your whole floor, one sign-in away.</h2>
-          <p class="lede">Revenue, projections, and staffing plans live together in one polished workspace built for operators, general managers, and owners.</p>
+          <p class="kicker">Tirion Forecast</p>
+          <h2 id="access-title">Your whole operation, one sign-in away.</h2>
+          <p class="lede">Tirion Forecast is web-based software with two workspaces, Revenue Projections and Labor Projections, for one store or every store you run. Sign in from any modern browser with a secure passkey. There is nothing to install.</p>
           <ul class="plain-list">
-            <li>Live performance for every ride, lane, and machine</li>
-            <li>Forward-looking projections you can plan around</li>
-            <li>Shift-by-shift staffing recommendations, ready to share</li>
+            <li>Daily revenue projections compared with your actual results and prior years</li>
+            <li>Revenue broken down by store, department, category, and attraction</li>
+            <li>Labor hours and costs projected for each pay period and checked against your schedule and budget</li>
           </ul>
         </div>
       </section>
 
-      <!-- Platform -->
-      <section class="section" id="platform" aria-labelledby="platform-title" style="padding-top:0">
+      <!-- Showcase: revenue projections -->
+      <section class="section" id="revenue" aria-labelledby="revenue-title" style="padding-top:0">
         <div class="wrap">
           <div class="section-head reveal">
             <div>
-              <p class="kicker">The platform</p>
-              <h2 id="platform-title">Two apps. One clear view of your center.</h2>
+              <p class="kicker">Revenue Projections</p>
+              <h2 id="revenue-title">See what's ahead, next to what already happened.</h2>
             </div>
-            <p class="lede">Tirion pairs live revenue intelligence with smart labor forecasting, so the decisions that shape your day are backed by numbers you can trust.</p>
+            <p class="lede">Every projected day is built from your own sales history: recent weeks, last quarter, and the same season last year, adjusted for the day of the week and your store's open days.</p>
           </div>
 
-          <div class="products">
-            <article class="product glass reveal" id="revenue" aria-labelledby="revenue-title">
-              <span class="pill-label">Tirion Revenue</span>
-              <h3 id="revenue-title">See what every attraction earns, and what's coming next.</h3>
-              <p>Watch revenue as it happens, then look ahead. Tirion Revenue turns your live sales into projected future revenue and profit for each attraction, machine, and ride on your floor.</p>
-              <ul class="plain-list">
-                <li><strong>Live revenue</strong>: know how today is going while it's still today.</li>
-                <li><strong>Projected revenue</strong>: plan for the weeks and seasons ahead.</li>
-                <li><strong>Profit by attraction</strong>: spot your stars and the machines that need attention.</li>
-              </ul>
-            </article>
+          <div class="reveal" data-chart="revenue">
+            <div class="metric-row" data-rev-cards aria-live="polite">
+              <div class="metric" style="--c: hsl(35 90% 50%)"><span>Selected day</span><strong data-k="day">—</strong></div>
+              <div class="metric" style="--c: hsl(219 65% 55%)"><span>Projected</span><strong data-k="projected">—</strong></div>
+              <div class="metric" style="--c: hsl(141 71% 42%)"><span>Actual</span><strong data-k="actual">—</strong></div>
+              <div class="metric" style="--c: hsl(195 71% 49%)"><span>vs. last year</span><strong data-k="change">—</strong></div>
+            </div>
+            <div class="chart-tools">
+              <div class="seg" role="group" aria-label="Chart style">
+                <button type="button" data-rev-mode="line" aria-pressed="true">Lines</button>
+                <button type="button" data-rev-mode="bars" aria-pressed="false">Bars</button>
+              </div>
+              <button type="button" class="chip" data-history aria-pressed="true" style="--c: hsl(219 65% 62%)"><i></i>Last year</button>
+              <span style="color:var(--ink-3);font-size:13px">Department overlays:</span>
+              <button type="button" class="chip" data-overlay="0" aria-pressed="false" style="--c: hsl(210 90% 55%)"><i></i>Attractions</button>
+              <button type="button" class="chip" data-overlay="1" aria-pressed="false" style="--c: hsl(35 90% 50%)"><i></i>Food &amp; Beverage</button>
+              <button type="button" class="chip" data-overlay="2" aria-pressed="false" style="--c: hsl(350 80% 50%)"><i></i>Arcade</button>
+              <button type="button" class="chip" data-overlay="3" aria-pressed="false" style="--c: hsl(245 60% 62%)"><i></i>Parties &amp; Events</button>
+            </div>
+            <div class="chart-box chart-shadow">
+              <canvas role="img" aria-label="Sample chart: daily projected revenue, actual revenue, and last year's revenue over four weeks"></canvas>
+            </div>
+            <ul class="chart-key">
+              <li><i style="--c: hsl(141 71% 42%)"></i>Actual</li>
+              <li><i style="--c: hsl(219 65% 55%)"></i>Projected</li>
+              <li><i style="--c: hsl(219 65% 50% / .4)"></i>Last year</li>
+              <li><i style="--c: hsl(195 71% 49%)"></i>Today</li>
+              <li><i style="--c: hsl(35 90% 50%)"></i>Selected day (click the chart)</li>
+            </ul>
+            <p class="chart-note">Interactive example with sample data. Click any day to update the cards and the breakdown charts below.</p>
+          </div>
 
-            <article class="product glass reveal" data-delay="1" id="forecast" aria-labelledby="forecast-title">
-              <span class="pill-label">Tirion Forecast</span>
-              <h3 id="forecast-title">The right team, on the right shift, at every attraction.</h3>
-              <p>Stop guessing at the schedule. Tirion Forecast estimates the labor hours each attraction and ride will need, then recommends how many people to put on every shift.</p>
+          <div class="breakdown">
+            <div class="reveal" data-chart="donut">
+              <div class="chart-title">
+                <h3>Revenue Breakdown<small data-donut-day></small></h3>
+                <button type="button" class="donut-back" data-donut-back hidden>&lsaquo; All departments</button>
+              </div>
+              <div class="chart-box chart-box--round chart-shadow">
+                <canvas role="img" aria-label="Sample doughnut chart: revenue share by department"></canvas>
+                <div class="donut-center" data-donut-center></div>
+              </div>
+              <ul class="donut-legend" data-donut-legend></ul>
+              <p class="chart-note">Click a slice or a department to see its categories.</p>
+            </div>
+            <div class="reveal" data-delay="1" data-chart="pie">
+              <div class="chart-title"><h3>Top Attractions<small>Share of attraction revenue</small></h3></div>
+              <div class="chart-box chart-box--round chart-shadow">
+                <canvas role="img" aria-label="Sample pie chart: revenue share of the top five attractions"></canvas>
+              </div>
+              <p class="chart-note">Built from your per-game and per-attraction activity reports.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Revenue features -->
+      <section class="section" id="revenue-features" aria-labelledby="revenue-features-title" style="padding-top:0">
+        <div class="wrap">
+          <div class="products">
+            <article class="product glass reveal" aria-labelledby="revenue-features-title">
+              <span class="pill-label">Revenue Projections</span>
+              <h3 id="revenue-features-title">Every view your team asks for, in one chart.</h3>
               <ul class="plain-list">
-                <li><strong>Labor hours by attraction</strong>: see the hours each ride and area really needs.</li>
-                <li><strong>Shift staffing recommendations</strong>: know how many people to schedule, and when.</li>
-                <li><strong>Ready for the rush</strong>: staff up for peak days and stay lean when it's quiet.</li>
+                <li><strong>Flexible windows</strong>: daily, weekly, quarterly, or a custom range, with daily, weekly, or monthly totals.</li>
+                <li><strong>Breakdowns</strong>: total revenue, by store, or by department, as lines or bars.</li>
+                <li><strong>Overlays</strong>: layer departments and prior years on the projection to compare them directly.</li>
+                <li><strong>Zoom and pan</strong>: drag into any stretch of days for a closer look.</li>
               </ul>
             </article>
+            <article class="product glass reveal" data-delay="1">
+              <span class="pill-label">Know the why</span>
+              <h3>Context for every number.</h3>
+              <ul class="plain-list">
+                <li><strong>Metric cards</strong>: total and department revenue with the change from the prior period.</li>
+                <li><strong>Top services and attractions</strong>: a searchable services table and an attraction share pie.</li>
+                <li><strong>Event console</strong>: record private events and special revenue so projections account for them.</li>
+                <li><strong>Missing-report flags</strong>: open days with no sales report are flagged, so gaps never hide in a total.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Showcase: labor overview -->
+      <section class="section" id="labor" aria-labelledby="labor-title" style="padding-top:0">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-copy reveal">
+              <p class="kicker">Labor Projections</p>
+              <h2 id="labor-title">The hours each day needs, before you build the schedule.</h2>
+              <p class="lede">Tirion turns projected revenue into the labor hours each day calls for, using your own staffing rules for stations, minimums, open and close, and labor types.</p>
+              <ul class="plain-list">
+                <li>Last, current, and upcoming pay periods side by side</li>
+                <li>Hours split by labor type, with an hourly breakdown for any day</li>
+                <li>Station timelines and an hourly coverage heatmap for each station</li>
+              </ul>
+            </div>
+            <div class="reveal" data-delay="1" data-chart="labor">
+              <div class="chart-tools">
+                <div class="seg" role="group" aria-label="Labor overview grouping">
+                  <button type="button" data-labor-split="type" aria-pressed="true">By labor type</button>
+                  <button type="button" data-labor-split="total" aria-pressed="false">Total</button>
+                </div>
+              </div>
+              <div class="chart-box chart-box--short chart-shadow">
+                <canvas role="img" aria-label="Sample stacked bar chart: projected labor hours per day by labor type for a two-week pay period"></canvas>
+              </div>
+              <ul class="chart-key sq" data-labor-legend></ul>
+              <p class="chart-note">Sample pay period. Lighter bars are upcoming days.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Showcase: labor budgets -->
+      <section class="section" id="budgets" aria-labelledby="budgets-title" style="padding-top:0">
+        <div class="wrap">
+          <div class="showcase showcase--flip">
+            <div class="showcase-copy reveal" data-delay="1">
+              <p class="kicker">Labor Budgets</p>
+              <h2 id="budgets-title">Hours on top. Dollars below. Budget in view.</h2>
+              <p class="lede">Compare projected, scheduled, and worked labor against your labor budget, in hours and in cost, for every day of the pay period.</p>
+              <ul class="plain-list">
+                <li><strong>Schedule fit</strong>: see where the schedule runs over or under the projection.</li>
+                <li><strong>Real costs</strong>: hourly wages with overtime and prorated salaries.</li>
+                <li><strong>Budget control</strong>: set labor budget as a percent of revenue and shape it by weekday.</li>
+              </ul>
+            </div>
+            <div class="reveal" data-chart="budget">
+              <div class="chart-tools">
+                <div class="seg" role="group" aria-label="Labor budget view">
+                  <button type="button" data-budget-mode="both" aria-pressed="true">Both</button>
+                  <button type="button" data-budget-mode="hours" aria-pressed="false">Hours only</button>
+                  <button type="button" data-budget-mode="costs" aria-pressed="false">Costs only</button>
+                </div>
+              </div>
+              <div class="chart-box chart-shadow">
+                <canvas role="img" aria-label="Sample mirrored bar chart: labor hours above and labor cost below, with projected, scheduled, worked, and budget bars"></canvas>
+              </div>
+              <ul class="chart-key sq">
+                <li><i style="--c: hsl(210 90% 55%)"></i>Projected</li>
+                <li><i style="--c: hsl(35 90% 50%)"></i>Scheduled</li>
+                <li><i style="--c: hsl(350 80% 50%)"></i>Worked</li>
+                <li><i style="--c: hsl(245 60% 55%)"></i>Labor budget</li>
+              </ul>
+              <p class="chart-note">Sample data. Percentages show each day's labor budget as a share of projected revenue.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -106,24 +234,24 @@
               <p class="kicker">Who it's for</p>
               <h2 id="venues-title">Made for the business of fun.</h2>
             </div>
-            <p class="lede">Every center runs differently. Tirion is built around attractions, rides, lanes, and machines, the way your guests experience your floor.</p>
+            <p class="lede">Every center runs differently. Tirion is built around departments, attractions, and stations, the way your guests and your team experience your floor.</p>
           </div>
           <div class="venues">
             <article class="venue glass reveal">
               <h3>Amusement parks</h3>
-              <p>Compare rides side by side, plan for peak season, and put the right crew at every gate and platform.</p>
+              <p>Plan for peak season, compare this year with last, and know the labor hours every busy day will need.</p>
             </article>
             <article class="venue glass reveal" data-delay="1">
               <h3>Bowling centers</h3>
-              <p>See how lanes, leagues, and add-ons perform, and staff the desk and lanes for league night and weekend rushes.</p>
+              <p>See how lanes, food, and add-ons contribute to revenue, and staff the desk and lanes for league nights and weekend rushes.</p>
             </article>
             <article class="venue glass reveal" data-delay="2">
               <h3>Arcades</h3>
-              <p>Know which machines earn their floor space, and which ones deserve a new spot, a new price, or a replacement.</p>
+              <p>Track game card, redemption, and attraction revenue, and see which games lead the floor.</p>
             </article>
             <article class="venue glass reveal" data-delay="3">
               <h3>Family entertainment centers</h3>
-              <p>From trampoline zones to mini golf and party rooms, bring every attraction under one clear view.</p>
+              <p>From trampoline zones to mini golf and party rooms, bring every department and every store under one clear view.</p>
             </article>
           </div>
         </div>
@@ -142,38 +270,38 @@
           <div class="outcomes">
             <div class="outcome reveal">
               <span class="num">01</span>
-              <h3>Clarity by attraction</h3>
-              <p>Go beyond the building total. See revenue and profit for every ride, lane, and machine.</p>
+              <h3>Clarity by department</h3>
+              <p>Go beyond the building total. See revenue by store, department, category, and attraction.</p>
             </div>
             <div class="outcome reveal" data-delay="1">
               <span class="num">02</span>
               <h3>Plan with foresight</h3>
-              <p>Projections help you prepare for busy weekends, slow weekdays, and every season in between.</p>
+              <p>Projections built from your own history help you prepare for busy weekends, slow weekdays, and every season in between.</p>
             </div>
             <div class="outcome reveal" data-delay="2">
               <span class="num">03</span>
-              <h3>Right-sized shifts</h3>
-              <p>Turn labor-hour forecasts into clear headcounts, so every shift is covered without overstaffing.</p>
+              <h3>Right-sized labor</h3>
+              <p>Compare projected hours with the schedule before the week starts, so shifts are covered without overstaffing.</p>
             </div>
             <div class="outcome reveal" data-delay="3">
               <span class="num">04</span>
-              <h3>Act in the moment</h3>
-              <p>Live numbers mean you can respond today, not after the month has closed.</p>
+              <h3>Stay on budget</h3>
+              <p>See labor cost against budget every day of the pay period, not after it closes.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- CTA -->
-      <section class="section" aria-labelledby="cta-title" style="padding-top:0">
+      <!-- How to get it -->
+      <section class="section" id="get-started" aria-labelledby="cta-title" style="padding-top:0">
         <div class="wrap">
           <div class="cta glass reveal">
             <p class="kicker">Get started</p>
             <h2 id="cta-title">Your center, finally in focus.</h2>
-            <p class="lede">Sign in to see today's performance, look ahead, and build your next schedule with confidence.</p>
+            <p class="lede">Request a quote and our team will set up Tirion Forecast for your stores. Existing customers can sign in any time.</p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="https://app.tirionanalyticsusa.com/">Family Entertainment Center Login</a>
-              <a class="btn btn-ghost" href="/compliance">Trust &amp; compliance</a>
+              <a class="btn btn-primary" href="/quote">Get a quote</a>
+              <a class="btn btn-ghost" href="https://app.tirionanalyticsusa.com/">Family Entertainment Center Login</a>
             </div>
           </div>
         </div>
@@ -184,7 +312,7 @@
       <div class="wrap footer-grid">
         <div class="footer-brand">
           <img src="assets/tirion-logo-white.svg" alt="Tirion Analytics" width="180" height="64">
-          <p>Live, interactive apps that create revenue forecasts, report on past profit, and ensure business efficiency.</p>
+          <p>Web-based software that projects revenue, plans labor, and compares results with your history.</p>
         </div>
         <div>
           <h4>Platforms</h4>
@@ -205,6 +333,7 @@
         <div>
           <h4>Trust</h4>
           <ul>
+            <li><a href="/quote">Get a quote</a></li>
             <li><a href="/compliance#security">Security &amp; Data Handling</a></li>
             <li><a href="/compliance#accessibility">Accessibility</a></li>
             <li><a href="/contact">Contact us</a></li>
@@ -220,6 +349,8 @@
   </div>
 
   <script src="assets/background.js?v=4"></script>
-  <script src="assets/site.js?v=5"></script>
+  <script src="assets/site.js?v=6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+  <script src="assets/showcase.js?v=1"></script>
 </body>
 </html>

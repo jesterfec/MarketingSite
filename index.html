@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050711">
-  <title>Tirion Analytics | Live Revenue Forecasting &amp; Profit Reporting</title>
-  <meta name="description" content="Tirion Analytics builds live, interactive apps that create revenue forecasts, report on past profit, and ensure business efficiency.">
+  <title>Tirion Analytics | Revenue &amp; Labor Projection Software</title>
+  <meta name="description" content="Tirion Forecast is web-based software for family entertainment centers that projects daily revenue and labor needs and compares them with your actual results, schedule, and labor budget.">
   <meta property="og:title" content="Tirion Analytics">
   <meta property="og:description" content="Intelligence for the modern company. Where vision meets foresight.">
   <meta property="og:type" content="website">
@@ -13,11 +13,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400..700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=14">
+  <link rel="stylesheet" href="assets/site.css?v=15">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-theme="blue" data-veil="0.33">
   <a class="skip" href="#main">Skip to content</a>
+  <a class="quote-cta" href="/quote">Get a quote</a>
 
   <div class="scene" aria-hidden="true">
     <canvas id="waves"></canvas>
@@ -51,7 +52,7 @@
               <div>
                 <p class="tile-title">Family Entertainment Centers</p>
                 <div class="tile-foot">
-                  <span class="tile-meta">Revenue · Forecast</span>
+                  <span class="tile-meta">Revenue · Labor Projections</span>
                   <span class="tile-go" aria-hidden="true">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
                   </span>
@@ -79,6 +80,66 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- What you get and how to get it -->
+      <section class="section" id="product" aria-labelledby="product-title" style="padding-top:0">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="kicker">What you get</p>
+              <h2 id="product-title">Tirion Forecast, revenue and labor projection software.</h2>
+            </div>
+            <p class="lede">Tirion Forecast is web-based software, provided as a subscription service, that projects your daily revenue and labor needs and compares them with your actual results. It is available today for family entertainment centers.</p>
+          </div>
+
+          <div class="offer-grid">
+            <article class="offer glass reveal" aria-labelledby="offer-revenue">
+              <span class="pill-label">Revenue Projections</span>
+              <h3 id="offer-revenue">Know what every day will earn.</h3>
+              <ul class="plain-list">
+                <li>Daily projections built from your own sales history</li>
+                <li>Actual results and prior years on the same chart</li>
+                <li>Breakdowns by store, department, category, and attraction</li>
+              </ul>
+              <div class="chart-box chart-shadow" data-chart="revenue" data-mini>
+                <canvas role="img" aria-label="Sample chart: projected and actual daily revenue"></canvas>
+              </div>
+            </article>
+            <article class="offer glass reveal" data-delay="1" aria-labelledby="offer-labor">
+              <span class="pill-label">Labor Projections</span>
+              <h3 id="offer-labor">Staff every shift with confidence.</h3>
+              <ul class="plain-list">
+                <li>Labor hours projected for every day of the pay period</li>
+                <li>Projected, scheduled, and worked hours side by side</li>
+                <li>Labor cost tracked against your labor budget</li>
+              </ul>
+              <div class="chart-box chart-shadow" data-chart="labor" data-mini>
+                <canvas role="img" aria-label="Sample chart: projected labor hours per day by labor type"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <ol class="steps reveal" aria-label="How to get Tirion Forecast">
+            <li>
+              <h3>Request a quote</h3>
+              <p>Tell us about your business on our <a href="/quote">quote request form</a>, and our team will reach out with pricing for your locations.</p>
+            </li>
+            <li>
+              <h3>We set you up</h3>
+              <p>We connect your daily sales reports and supported payroll data, then configure your stores, departments, and users.</p>
+            </li>
+            <li>
+              <h3>Sign in from anywhere</h3>
+              <p>Your team signs in at <a href="https://app.tirionanalyticsusa.com/">app.tirionanalyticsusa.com</a> from any modern browser with a secure passkey. Nothing to install.</p>
+            </li>
+          </ol>
+          <div class="center-actions reveal">
+            <a class="btn btn-primary" href="/quote">Get a quote</a>
+            <a class="btn btn-ghost" href="/fec">See it in action</a>
+          </div>
+          <p class="service-line">Tirion Analytics provides online, non-downloadable software for revenue forecasting, labor planning, and business performance reporting. Preview charts on this site use sample data.</p>
         </div>
       </section>
 
@@ -122,7 +183,7 @@
       <div class="wrap footer-grid">
         <div class="footer-brand">
           <img src="assets/tirion-logo-white.svg" alt="Tirion Analytics" width="180" height="64">
-          <p>Live, interactive apps that create revenue forecasts, report on past profit, and ensure business efficiency.</p>
+          <p>Web-based software that projects revenue, plans labor, and compares results with your history.</p>
         </div>
         <div>
           <h4>Platforms</h4>
@@ -143,6 +204,7 @@
         <div>
           <h4>Trust</h4>
           <ul>
+            <li><a href="/quote">Get a quote</a></li>
             <li><a href="/compliance#security">Security &amp; Data Handling</a></li>
             <li><a href="/compliance#accessibility">Accessibility</a></li>
             <li><a href="/compliance">Compliance overview</a></li>
@@ -158,6 +220,8 @@
   </div>
 
   <script src="assets/background.js?v=4"></script>
-  <script src="assets/site.js?v=5"></script>
+  <script src="assets/site.js?v=6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+  <script src="assets/showcase.js?v=1"></script>
 </body>
 </html>
