@@ -393,8 +393,7 @@
   /* Promotion pipeline (sample): promotions by stage, drilling into each stage's promotions. */
   const STAGES = [
     { name: 'Brainstorm', color: 'p8', promos: [['Arcade Ticket Frenzy', 3, 1], ['Summer Camp Packages', 4, 0], ['Glow Golf Nights', 2, 1], ['Teacher Appreciation Week', 3, 0]] },
-    { name: 'Build', color: 'p2', promos: [['Spring Break Fun Pass', 9, 3], ['Family Four-Pack', 6, 2], ['Loyalty Double Points', 7, 4]] },
-    { name: 'Assign', color: 'p6', promos: [['Birthday Party Refresh', 6, 2], ['Field Trip Fridays', 5, 1]] },
+    { name: 'Build', color: 'p2', promos: [['Birthday Party Refresh', 6, 2], ['Family Four-Pack', 6, 2], ['Loyalty Double Points', 7, 4], ['Field Trip Fridays', 5, 1]] },
     { name: 'Active', color: 'revenue', promos: [['Holiday Glow Bowl', 8, 7], ['Gift Card Bonus', 5, 5], ['Weeknight Wristbands', 6, 6]] },
     { name: 'Review', color: 'p1', promos: [['Two-for-Tuesday Laser Tag', 8, 8], ['Black Friday Bundle', 7, 7]] },
   ];
@@ -449,6 +448,7 @@
       plugins: [sliceLabels],
     });
     watchLeave(chart);
+    hoverLegend(legend, chart);
 
     function render() {
       entries = source.entries(drill);
@@ -465,6 +465,7 @@
         const li = document.createElement('li');
         const btn = document.createElement(drill == null ? 'button' : 'span');
         if (drill == null) { btn.type = 'button'; btn.addEventListener('click', () => open(e.index)); btn.setAttribute('aria-label', source.drillLabel(e.name)); }
+        btn.dataset.i = entries.indexOf(e);
         btn.innerHTML = `<i style="background:${entryPaint(e, 1)}"></i><span>${esc(e.name)}</span><b>${source.legendValue(e, total, drill)}</b>`;
         li.appendChild(btn);
         legend.appendChild(li);
@@ -593,6 +594,7 @@
   function pieChart(root) {
     const canvas = root.querySelector('canvas');
     const when = root.querySelector('[data-pie-day]');
+    const legend = root.querySelector('[data-pie-legend]');
     const ATTR = ['p1', 'p2', 'p3', 'p4', 'p5'];
     const top = () => breakdownEntries(0).slice(0, 5);
     let entries = top();
@@ -609,21 +611,164 @@
         animation: reduceMotion ? false : { animateRotate: true, duration: 800, easing: 'easeOutQuart' },
         layout: { padding: 8 },
         plugins: {
-          legend: { position: 'bottom', labels: { color: INK2, boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 3, padding: 12, font: { size: 12 } } },
+          legend: { display: false },
           tooltip: { enabled: false, external: externalTooltip(pieTip(() => entries)) },
         },
       },
     });
     watchLeave(chart);
+    const renderLegend = () => {
+      if (!legend) return;
+      const total = entries.reduce((a, e) => a + e.value, 0);
+      legend.innerHTML = entries.map((e, i) => `<li><span data-i="${i}"><i style="background:${col(ATTR[i])}"></i><span>${esc(e.name)}</span><b>${pct(e.value / total)}</b></span></li>`).join('');
+    };
+    hoverLegend(legend, chart);
     const update = () => {
       entries = top();
       chart.data.labels = entries.map(e => e.name);
       chart.data.datasets[0] = dataset();
       chart.update();
+      renderLegend();
       if (when) when.textContent = label(days[anchor.index]);
     };
     anchor.listeners.push(update);
+    renderLegend();
     if (when) when.textContent = label(days[anchor.index]);
+  }
+
+  // Hovering a legend row lights up its slice, the way hovering the slice does.
+  function hoverLegend(legend, chart) {
+    if (!legend) return;
+    legend.addEventListener('pointerover', e => {
+      const row = e.target.closest('[data-i]');
+      if (!row) return;
+      chart.setActiveElements([{ datasetIndex: 0, index: Number(row.dataset.i) }]);
+      chart.update();
+    });
+    legend.addEventListener('pointerleave', () => { chart.setActiveElements([]); chart.update(); });
+  }
+
+  /* ---------- Budget gauges (sample): declining budgets by category ----------
+     Outer ring: the category's budget for the month. Inner ring: what the park
+     has spent. The white tick marks how far through the month we are. */
+  const BUDGET_CATS = [
+    { name: 'Maintenance & Repairs', color: 'p1' },
+    { name: 'Food & Beverage Cost', color: 'p2' },
+    { name: 'Prizes & Redemption', color: 'p3' },
+    { name: 'Marketing', color: 'p8' },
+    { name: 'Supplies', color: 'p6' },
+    { name: 'Uniforms & Equipment', color: 'p4' },
+  ];
+  const PARKS = [
+    { name: 'Lakeview', budgets: [18000, 22000, 12000, 9000, 6500, 3000], pace: [1.1, 0.92, 1.35, 0.6, 1.02, 0.4] },
+    { name: 'Riverside', budgets: [14000, 17500, 9500, 7000, 5200, 2500], pace: [0.85, 1.08, 0.95, 1.25, 0.7, 1.6] },
+  ];
+  const monthDays = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const elapsed = Math.max(0.12, today.getDate() / monthDays);
+  const spentFor = (park, k) => Math.round(park.budgets[k] * Math.min(1.12, elapsed * park.pace[k]));
+  const WARN = 'hsl(48 100% 50%)';
+  const DANGER = 'hsl(350 72% 52%)';
+
+  function gaugeCharts(root) {
+    const grid = root.querySelector('[data-gauges]');
+    const summary = root.querySelector('[data-budget-summary]');
+    const period = root.querySelector('[data-budget-period]');
+    if (period) period.textContent = `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][today.getMonth()]} · Day ${today.getDate()} of ${monthDays}`;
+    let park = PARKS[0];
+    const status = (spent, budget) => (spent > budget ? ['Over budget', DANGER] : spent / budget > elapsed * 1.15 ? ['Ahead of pace', WARN] : ['On pace', col('revenue')]);
+    const paceTick = {
+      id: 'paceTick',
+      afterDatasetsDraw(chart) {
+        const outer = chart.getDatasetMeta(0).data[0];
+        const inner = chart.getDatasetMeta(2).data[0];
+        if (!outer || !inner) return;
+        const { x, y, outerRadius } = outer.getProps(['x', 'y', 'outerRadius'], true);
+        const { innerRadius } = inner.getProps(['innerRadius'], true);
+        const a = -Math.PI + Math.PI * elapsed;
+        const c = chart.ctx;
+        c.save();
+        c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = 'round';
+        c.shadowColor = SUNKEN; c.shadowBlur = 4;
+        c.beginPath();
+        c.moveTo(x + Math.cos(a) * (innerRadius + 1), y + Math.sin(a) * (innerRadius + 1));
+        c.lineTo(x + Math.cos(a) * (outerRadius + 3), y + Math.sin(a) * (outerRadius + 3));
+        c.stroke();
+        c.restore();
+      },
+    };
+    const sets = k => {
+      const budget = park.budgets[k], spent = spentFor(park, k), key = BUDGET_CATS[k].color;
+      const over = spent > budget;
+      return [
+        { label: 'Budget', data: [budget], backgroundColor: [col(key, 0.5)], hoverBackgroundColor: [col(key, 0.65)], borderWidth: 0, borderRadius: 4, weight: 0.3 },
+        { label: 'Gap', data: [1], backgroundColor: ['transparent'], hoverBackgroundColor: ['transparent'], borderWidth: 0, weight: 0.14 },
+        {
+          label: 'Spent', data: [Math.min(spent, budget), Math.max(budget - spent, 0)],
+          backgroundColor: [over ? DANGER : col(key, 0.95), 'rgba(255, 255, 255, .07)'],
+          hoverBackgroundColor: [over ? DANGER : col(key), 'rgba(255, 255, 255, .1)'],
+          borderWidth: 0, borderRadius: 6, weight: 1,
+        },
+      ];
+    };
+    const gauges = BUDGET_CATS.map((cat, k) => {
+      const fig = document.createElement('figure');
+      fig.className = 'gauge';
+      fig.innerHTML = `<div class="gauge__box chart-shadow"><canvas role="img" aria-label="${esc(cat.name)} budget gauge"></canvas><div class="gauge__center"><strong></strong><span></span></div></div>`
+        + `<figcaption><i style="background:${col(cat.color)}"></i>${esc(cat.name)}</figcaption>`;
+      grid.appendChild(fig);
+      const chart = new Chart(fig.querySelector('canvas'), {
+        type: 'doughnut',
+        data: { labels: ['Spent', 'Remaining'], datasets: sets(k) },
+        options: {
+          responsive: true, maintainAspectRatio: false, devicePixelRatio: DPR,
+          rotation: -90, circumference: 180, cutout: '55%', radius: '96%', spacing: 0,
+          animation: reduceMotion ? false : { animateRotate: true, duration: 900, easing: 'easeOutQuart' },
+          layout: { padding: { top: 6, left: 4, right: 4, bottom: 0 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: externalTooltip(() => {
+                const budget = park.budgets[k], spent = spentFor(park, k);
+                const [state, color] = status(spent, budget);
+                return tipTitle(cat.name, `${park.name} · ${state}`)
+                  + tipRows([
+                    { label: 'Budget', color: col(cat.color, 0.45), value: money(budget) },
+                    { label: 'Spent', color: spent > budget ? DANGER : col(cat.color), value: money(spent) },
+                    { label: spent > budget ? 'Over by' : 'Remaining', color, value: money(Math.abs(budget - spent)) },
+                  ])
+                  + tipTotal(`${Math.round(spent / budget * 100)}% used · ${Math.round(elapsed * 100)}% of month gone`);
+              }),
+            },
+          },
+        },
+        plugins: [paceTick],
+      });
+      watchLeave(chart);
+      return { chart, fig, k };
+    });
+    function renderText() {
+      let totalBudget = 0, totalSpent = 0;
+      gauges.forEach(({ fig, k }) => {
+        const budget = park.budgets[k], spent = spentFor(park, k);
+        totalBudget += budget; totalSpent += spent;
+        const [state, color] = status(spent, budget);
+        fig.querySelector('strong').textContent = spent > budget ? `−${money(spent - budget)}` : money(budget - spent);
+        const line = fig.querySelector('.gauge__center span');
+        line.innerHTML = `${spent > budget ? 'over' : 'left'} of ${moneyK(budget)}<em style="color:${color}">${state}</em>`;
+      });
+      if (summary) summary.innerHTML = `<strong>${money(totalBudget - totalSpent)}</strong> left to spend at ${esc(park.name)} this month, of ${money(totalBudget)}`;
+    }
+    root.querySelectorAll('[data-park]').forEach(btn => btn.addEventListener('click', () => {
+      park = PARKS[Number(btn.dataset.park)]; setPressed(btn.parentElement, btn);
+      gauges.forEach(({ chart, k }) => {
+        const next = sets(k);
+        chart.data.datasets.forEach((ds, j) => Object.assign(ds, next[j]));
+        chart.update();
+      });
+      renderText();
+    }));
+    renderText();
   }
 
   /* ---------- 4. Weekly revenue forecast (a quarter in weekly totals) ---------- */
@@ -880,6 +1025,7 @@
   const builders = {
     revenue: revenueChart, donut: root => donutChart(root, revenueDonut), pie: pieChart, weekly: weeklyChart,
     labor: laborOverview, budget: laborBudget, promo: promoChart, pipeline: root => donutChart(root, pipelineDonut),
+    gauges: gaugeCharts,
   };
   document.querySelectorAll('[data-chart]').forEach(root => {
     const build = builders[root.dataset.chart];

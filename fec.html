@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400..700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=17">
+  <link rel="stylesheet" href="assets/site.css?v=18">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-theme="blue">
@@ -39,7 +39,7 @@
           <div class="masthead-copy">
             <p class="hero-eyebrow">Intelligence for family entertainment centers</p>
             <h1 class="hero-title">Know what every day will earn. Staff every shift with confidence.</h1>
-            <p class="lede">Tirion Forecast projects your revenue and labor needs, then measures every day against your history, your schedule, and your budget. Built for amusement parks, bowling centers, arcades, and family entertainment centers.</p>
+            <p class="lede">Tirion projects your revenue and labor needs, then measures every day against your history, your schedule, and your budget. Built for amusement parks, bowling centers, arcades, and family entertainment centers.</p>
           </div>
         </div>
         <div class="masthead-cta">
@@ -51,15 +51,15 @@
 
       <!-- What you get -->
       <section class="section" id="access" aria-labelledby="access-title">
-        <div class="wrap reveal">
-          <p class="kicker">Tirion Forecast</p>
+        <div class="wrap reveal access-block">
+          <p class="kicker">What you get</p>
           <h2 id="access-title">Your whole operation, one sign-in away.</h2>
-          <p class="lede">Tirion Forecast is web-based software for one store or every store you run. Sign in from any modern browser with a secure passkey. There is nothing to install.</p>
+          <p class="lede">Tirion is web-based software for one store or every store you run. Sign in from any modern browser with a secure passkey. There is nothing to install.</p>
           <ul class="plain-list">
             <li><strong>Revenue Insights</strong>: actual sales by store, department, category, and attraction</li>
             <li><strong>Revenue Forecasting</strong>: daily projections built from your own sales history</li>
             <li><strong>Labor Projections</strong>: the labor hours each day of the pay period will need</li>
-            <li><strong>Budget Management</strong>: labor cost tracked against your labor budget, every day</li>
+            <li><strong>Budget Management</strong>: your parks see what they can and can't spend. No more guessing</li>
             <li><strong>Centralized Marketing Operations</strong>: every promotion managed from idea to results</li>
           </ul>
         </div>
@@ -75,15 +75,8 @@
           </div>
 
           <div class="reveal" data-chart="revenue" style="margin-top:clamp(28px,4vw,44px)">
-            <div class="metric-row" data-rev-cards aria-live="polite">
-              <div class="metric" style="--c: hsl(35 90% 50%)"><span>Selected day</span><strong data-k="day">—</strong></div>
-              <div class="metric" style="--c: hsl(219 65% 55%)"><span>Projected</span><strong data-k="projected">—</strong></div>
-              <div class="metric" style="--c: hsl(141 71% 42%)"><span>Actual</span><strong data-k="actual">—</strong></div>
-              <div class="metric" style="--c: hsl(195 71% 49%)"><span>vs. last year</span><strong data-k="change">—</strong></div>
-            </div>
             <div class="chart-tools chart-tools--split">
               <div class="overlay-chips" role="group" aria-label="Department overlays">
-                <span>Department overlays:</span>
                 <button type="button" class="chip" data-overlay="0" aria-pressed="false" style="--c: hsl(210 90% 55%)"><i></i>Attractions</button>
                 <button type="button" class="chip" data-overlay="1" aria-pressed="false" style="--c: hsl(35 90% 50%)"><i></i>Food &amp; Beverage</button>
                 <button type="button" class="chip" data-overlay="2" aria-pressed="false" style="--c: hsl(350 80% 50%)"><i></i>Arcade</button>
@@ -103,7 +96,7 @@
                 <div data-rev-legend></div>
               </div>
             </div>
-            <p class="chart-note">Interactive example with sample data. Click any day to update the cards and the breakdowns below.</p>
+            <p class="chart-note">Interactive example with sample data. Click any day to update the breakdowns below.</p>
           </div>
 
           <!-- Department breakdown: text left, visual right -->
@@ -118,15 +111,17 @@
               </ul>
             </div>
             <div class="reveal" data-delay="1" data-chart="donut">
-              <div class="chart-title">
-                <h3>Revenue Breakdown<small data-donut-day></small></h3>
+              <div class="chart-meta">
                 <button type="button" class="donut-back" data-donut-back hidden>&lsaquo; All departments</button>
+                <span class="chart-date" data-donut-day></span>
               </div>
-              <div class="chart-box chart-box--round chart-shadow">
-                <div class="donut-center" data-donut-center></div>
-                <canvas role="img" aria-label="Sample doughnut chart: revenue share by department"></canvas>
+              <div class="donut-wrap">
+                <div class="chart-box chart-box--round chart-shadow">
+                  <div class="donut-center" data-donut-center></div>
+                  <canvas role="img" aria-label="Sample doughnut chart: revenue share by department"></canvas>
+                </div>
+                <ul class="donut-legend donut-legend--side" data-donut-legend></ul>
               </div>
-              <ul class="donut-legend" data-donut-legend></ul>
             </div>
           </div>
 
@@ -142,9 +137,12 @@
               </ul>
             </div>
             <div class="reveal" data-chart="pie">
-              <div class="chart-title"><h3>Top Attractions<small data-pie-day></small></h3></div>
-              <div class="chart-box chart-box--round chart-shadow">
-                <canvas role="img" aria-label="Sample pie chart: revenue share of the top five attractions"></canvas>
+              <div class="chart-meta"><span class="chart-date" data-pie-day></span></div>
+              <div class="donut-wrap donut-wrap--left">
+                <ul class="donut-legend donut-legend--side" data-pie-legend aria-label="Top five attractions"></ul>
+                <div class="chart-box chart-box--round chart-shadow">
+                  <canvas role="img" aria-label="Sample pie chart: revenue share of the top five attractions"></canvas>
+                </div>
               </div>
             </div>
           </div>
@@ -181,14 +179,15 @@
         </div>
       </section>
 
-      <!-- Labor Projections: visual left, text right -->
+      <!-- Labor Projections -->
       <section class="section feature-gap" id="labor" aria-labelledby="labor-title">
         <div class="wrap">
+          <!-- Labor overview: visual left, text right -->
           <div class="feature-row feature-row--flip" style="margin-top:0">
             <div class="feature-copy reveal" data-delay="1">
               <p class="kicker">Labor Projections</p>
-              <h2 id="labor-title">The hours each day needs, before you build the schedule.</h2>
-              <p>Tirion turns projected revenue into the labor hours each day calls for, using your own staffing rules for stations, minimums, open and close, and labor types.</p>
+              <h2 id="labor-title">Know your needs before you schedule.</h2>
+              <p>Tirion turns projected revenue into the labor hours each day calls for.</p>
               <ul class="plain-list">
                 <li>Last, current, and upcoming pay periods</li>
                 <li>Hours split by labor type, with an hourly breakdown for any day</li>
@@ -196,31 +195,19 @@
               </ul>
             </div>
             <div class="reveal" data-chart="labor">
-              <div class="chart-tools">
-                <div class="seg" role="group" aria-label="Labor overview grouping">
-                  <button type="button" data-labor-split="type" aria-pressed="true">By labor type</button>
-                  <button type="button" data-labor-split="total" aria-pressed="false">Total</button>
-                </div>
-              </div>
               <div class="chart-box chart-box--short chart-shadow">
                 <canvas role="img" aria-label="Sample stacked bar chart: projected labor hours per day by labor type for a two-week pay period"></canvas>
               </div>
               <ul class="chart-key sq" data-labor-legend></ul>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- Budget Management: text left, visual right -->
-      <section class="section feature-gap" id="budgets" aria-labelledby="budgets-title">
-        <div class="wrap">
-          <div class="feature-row" style="margin-top:0">
+          <!-- Labor cost: text left, visual right -->
+          <div class="feature-row">
             <div class="feature-copy reveal">
-              <p class="kicker">Budget Management</p>
-              <h2 id="budgets-title">Hours on top. Dollars below. Budget in view.</h2>
-              <p>Set your labor budget as a share of revenue, shape it by weekday, and compare projected, scheduled, and worked labor cost against it every day of the pay period.</p>
+              <h3>Labor cost against budget</h3>
+              <p>Set your labor budget as a share of revenue and compare projected, scheduled, and worked labor cost against it every day of the pay period.</p>
               <ul class="plain-list">
-                <li>Labor budget set as a percent of revenue</li>
                 <li>Real costs: hourly wages with overtime and prorated salaries</li>
                 <li>Schedule fit and days over budget at a glance</li>
               </ul>
@@ -247,22 +234,58 @@
         </div>
       </section>
 
+      <!-- Budget Management: visual left, text right -->
+      <section class="section feature-gap" id="budgets" aria-labelledby="budgets-title">
+        <div class="wrap">
+          <div class="feature-row feature-row--flip feature-row--wide" style="margin-top:0">
+            <div class="feature-copy reveal" data-delay="1">
+              <p class="kicker">Budget Management</p>
+              <h2 id="budgets-title">Spend with confidence. No more guessing.</h2>
+              <p>Corporate sets a monthly budget for each spending category. Every park sees what's left to spend, updated daily, so managers can make everyday purchases without waiting on an approval from accounting.</p>
+              <ul class="plain-list">
+                <li>Budgets by park and by category, set once by corporate</li>
+                <li>Every purchase draws down the remaining balance</li>
+                <li>A pace marker shows whether spending is ahead of the month</li>
+                <li>Corporate sees every park's spending in one place</li>
+              </ul>
+            </div>
+            <div class="reveal" data-chart="gauges">
+              <div class="chart-tools chart-tools--split">
+                <p class="budget-summary" data-budget-summary aria-live="polite"></p>
+                <div class="seg" role="group" aria-label="Choose a sample park">
+                  <button type="button" data-park="0" aria-pressed="true">Lakeview</button>
+                  <button type="button" data-park="1" aria-pressed="false">Riverside</button>
+                </div>
+              </div>
+              <div class="gauge-grid" data-gauges></div>
+              <ul class="chart-key">
+                <li><i style="--c: hsl(210 90% 55% / .45)"></i>Budget (outer ring)</li>
+                <li><i style="--c: hsl(210 90% 55%)"></i>Spent (inner ring)</li>
+                <li><i style="--c: #fff"></i>Month elapsed</li>
+                <li class="chart-date" data-budget-period></li>
+              </ul>
+              <p class="chart-note">Budget Management charts show sample parks and sample data.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Centralized Marketing Operations -->
       <section class="section feature-gap" id="marketing" aria-labelledby="marketing-title">
         <div class="wrap">
-          <!-- Promotion results: visual left, text right -->
-          <div class="feature-row feature-row--flip" style="margin-top:0">
-            <div class="feature-copy reveal" data-delay="1">
+          <!-- Promotion results: text left, visual right -->
+          <div class="feature-row" style="margin-top:0">
+            <div class="feature-copy reveal">
               <p class="kicker">Centralized Marketing Operations</p>
               <h2 id="marketing-title">Every promotion, from idea to results.</h2>
-              <p>Easily manage the marketing process, from brainstorming and building promotions to assigning tasks, activating promotions, and overseeing their success.</p>
+              <p>Easily manage the marketing process, from brainstorming and building promotions with assigned tasks to activating them and reviewing their success.</p>
               <ul class="plain-list">
                 <li><strong>Promotion results</strong>: compare revenue during a promotion with what Tirion projected without it</li>
                 <li><strong>Lift by department</strong>: see exactly which attraction or category a promotion moved</li>
                 <li><strong>One calendar</strong>: promotions sit beside your projections, so planning and forecasting stay in step</li>
               </ul>
             </div>
-            <div class="reveal" data-chart="promo">
+            <div class="reveal" data-delay="1" data-chart="promo">
               <div class="chart-tools">
                 <div class="seg" role="group" aria-label="Choose a sample promotion">
                   <button type="button" data-promo="0" aria-pressed="true">Glow Bowl</button>
@@ -287,18 +310,18 @@
             </div>
           </div>
 
-          <!-- Promotion pipeline: text left, visual right -->
-          <div class="feature-row">
-            <div class="feature-copy reveal">
+          <!-- Promotion pipeline: visual left, text right -->
+          <div class="feature-row feature-row--flip">
+            <div class="feature-copy reveal" data-delay="1">
               <h3>Promotion pipeline</h3>
-              <p>Every promotion moves through the same stages: brainstorm, build, assign, activate, and review. See where each one stands and what's left to do.</p>
+              <p>Every promotion moves through the same stages: brainstorm, build, activate, and review. See where each one stands and what's left to do.</p>
               <ul class="plain-list">
                 <li>Click a stage to see its promotions and task progress</li>
-                <li>Tasks with clear owners and due dates</li>
+                <li>Build tasks assigned with clear owners and due dates</li>
                 <li>Completed promotions move to review with their results attached</li>
               </ul>
             </div>
-            <div class="reveal" data-delay="1" data-chart="pipeline">
+            <div class="reveal" data-chart="pipeline">
               <div class="chart-title">
                 <h3>Promotion Pipeline<small>Promotions by stage</small></h3>
                 <button type="button" class="donut-back" data-donut-back hidden>&lsaquo; All stages</button>
@@ -374,7 +397,7 @@
             <div class="outcome reveal" data-delay="3">
               <span class="num">04</span>
               <h3>Stay on budget</h3>
-              <p>See labor cost against budget every day of the pay period, not after it closes.</p>
+              <p>Parks see what's left in every budget, every day, and spend without waiting on approvals.</p>
             </div>
           </div>
         </div>
@@ -439,6 +462,6 @@
   <script src="assets/background.js?v=4"></script>
   <script src="assets/site.js?v=7"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-  <script src="assets/showcase.js?v=3"></script>
+  <script src="assets/showcase.js?v=4"></script>
 </body>
 </html>
