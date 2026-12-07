@@ -5,13 +5,25 @@
    and drifts very slowly. Crossing into the next stretch triggers a timed animation —
    the old feature fades out quickly, the new one rises and fades in — and that
    animation always plays to the end, even if the visitor stops scrolling halfway.
+   All motion of a feature (its rise/fade and its slow drift) is computed in one
+   requestAnimationFrame loop and written as a single transform, so the hand-off from
+   the entrance animation to the scroll drift is seamless, and the drift is smoothed
+   so fast or notchy wheel scrolling doesn't make it jump.
    If any feature is too tall for the screen (most phones), the features stay as
    ordinary blocks that animate in once as they scroll into view. Visitors who prefer
    reduced motion get the plain page. */
 (() => {
   const sections = [...document.querySelectorAll('[data-scene]')];
   if (!sections.length) return;
-  const scenes = sections.map(el => ({ el, body: el.querySelector('.scene-body'), anim: null, seen: false }));
+  // A scene without a .scene-body (the hero) fills the whole stage with its own layout and doesn't drift.
+  // data-step overrides how much scroll a scene owns (the hero uses a short one so it leaves right away).
+  const scenes = sections.map(el => {
+    const body = el.querySelector('.scene-body');
+    return {
+      el, body: body || el, fill: !body, step: parseFloat(el.dataset.step) || 0, seen: false,
+      op: 0, rise: 0, drift: 0, driftTarget: 0, shown: false, tween: null,
+    };
+  });
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
@@ -21,12 +33,15 @@
   const EXIT_AT = 0.65;     // last feature leaves once the stage bottom rises above this fraction
   const IN_MS = 520, IN_DELAY = 110, IN_RISE = 56;   // arriving feature
   const OUT_MS = 240, OUT_RISE = 36;                 // leaving feature
-  const EASE_IN = 'cubic-bezier(.2,.7,.2,1)', EASE_OUT = 'cubic-bezier(.4,0,1,1)';
+  const easeIn = x => 1 - Math.pow(1 - x, 3);       // arriving: quick start, soft landing
+  const easeOut = x => x * x;                        // leaving: gentle start, quick finish
+  const DRIFT_LAG = 110;    // ms; how softly the drift follows the scroll position
   const TOP_SAFE = 84;      // keep clear of the fixed "Get a quote" button
 
   let mode = 'off';         // 'stage' | 'flow' | 'off'
   let track = null, stage = null;
-  let vh = 0, trackTop = 0, cur = -1, lastY = window.scrollY, ticking = false;
+  let vh = 0, trackTop = 0, lead = 0, cur = -1, lastY = window.scrollY, ticking = false;
+  let starts = [], total = 0;   // where each scene's stretch starts on the timeline, in px
 
   // ---------- building and tearing down the stage ----------
   const consecutive = sections.every((el, i) => i === 0 || el.previousElementSibling === sections[i - 1]);
@@ -49,7 +64,7 @@
   }
 
   function reset(s) {
-    if (s.anim) { s.anim.cancel(); s.anim = null; }
+    s.tween = null; s.op = 0; s.rise = 0; s.drift = s.driftTarget = 0; s.shown = false;
     s.el.style.opacity = s.el.style.visibility = s.el.style.transform = '';
     s.body.style.transform = '';
   }
@@ -57,8 +72,9 @@
   function layout() {
     vh = window.innerHeight;
     const wanted = reduce.matches ? 'off'
-      : (consecutive && scenes.every(s => s.body.offsetHeight <= vh - TOP_SAFE * 2 + 40)) ? 'stage' : 'flow';
+      : (consecutive && scenes.every(s => s.fill || s.body.offsetHeight <= vh - TOP_SAFE * 2 + 40)) ? 'stage' : 'flow';
     root.classList.toggle('has-scenes', wanted !== 'off');
+    root.classList.toggle('has-stage', wanted === 'stage');
 
     if (wanted !== mode) {
       scenes.forEach(reset);
@@ -72,47 +88,82 @@
 
     if (mode === 'stage') {
       stage.style.height = `${vh}px`;
-      // Every feature gets exactly one STEP. The first one's STEP includes the stage
-      // sliding up into place and the last one's includes it starting to slide away,
-      // so the stuck stretch is shortened by those two amounts.
-      const stuck = scenes.length * vh * STEP - (ENTER_AT + (1 - EXIT_AT)) * vh;
-      track.style.height = `${Math.round(vh + Math.max(0, stuck))}px`;
+      // Each scene owns its stretch of one timeline (STEP, or its own data-step). The first
+      // stretch includes the stage sliding up into place (none when the stage starts at the
+      // top of the page) and the last includes it starting to slide away, so the stuck part
+      // of the track is shortened by those two amounts.
       trackTop = track.getBoundingClientRect().top + window.scrollY;
+      lead = Math.min(vh * ENTER_AT, trackTop);
+      starts = []; total = 0;
+      scenes.forEach(s => { starts.push(total); total += vh * (s.step || STEP); });
+      const stuck = total - lead - (1 - EXIT_AT) * vh;
+      track.style.height = `${Math.round(vh + Math.max(0, stuck))}px`;
     }
     update();
   }
 
-  // ---------- timed animations (Web Animations API) ----------
+  // ---------- timed animations: one rAF loop drives every feature ----------
+  let raf = 0, lastT = 0;
+
+  function paint(s) {
+    s.el.style.opacity = s.op >= 1 ? '1' : s.op.toFixed(3);
+    s.el.style.transform = `translate3d(0, ${(s.rise + s.drift).toFixed(2)}px, 0)`;
+  }
+
+  function frame(now) {
+    raf = 0;
+    const dt = lastT ? Math.min(64, now - lastT) : 16;
+    lastT = now;
+    const k = 1 - Math.exp(-dt / DRIFT_LAG);
+    let busy = false;
+    scenes.forEach(s => {
+      if (!s.shown) return;
+      let moved = false;
+      if (s.tween) {
+        const tw = s.tween;
+        const x = Math.min(1, Math.max(0, (now - tw.t0 - tw.delay) / tw.dur));
+        const e = tw.ease(x);
+        s.op = tw.op0 + (tw.op1 - tw.op0) * e;
+        s.rise = tw.rise0 + (tw.rise1 - tw.rise0) * e;
+        moved = true;
+        if (x >= 1) { s.tween = null; tw.done?.(); } else busy = true;
+      }
+      const gap = s.driftTarget - s.drift;
+      if (Math.abs(gap) > 0.05) { s.drift += gap * k; moved = true; busy = true; }
+      else if (gap) { s.drift = s.driftTarget; moved = true; }
+      if (moved && s.shown) paint(s);
+    });
+    if (busy) kick(); else lastT = 0;
+  }
+
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  function tween(s, op1, rise1, dur, delay, ease, done) {
+    s.tween = { t0: performance.now(), delay, dur, ease, op0: s.op, op1, rise0: s.rise, rise1, done };
+    kick();
+  }
+
   function hide(s) {
-    if (s.anim) { s.anim.cancel(); s.anim = null; }
+    s.tween = null; s.shown = false; s.op = 0; s.rise = 0;
     s.el.style.opacity = '0';
     s.el.style.visibility = 'hidden';
     s.el.style.transform = '';
   }
 
   function animateIn(s, dir, delay) {
-    const from = s.anim ? getComputedStyle(s.el) : null;
-    const startOp = from ? from.opacity : '0';
-    const startTf = from && from.transform !== 'none' ? from.transform : `translateY(${dir * IN_RISE}px)`;
-    if (s.anim) s.anim.cancel();
+    if (!s.shown || s.op <= 0.01) {
+      // Fresh entrance: start below (or above when scrolling back), already at its drift position.
+      s.op = 0; s.rise = dir * IN_RISE; s.drift = s.driftTarget;
+    }
+    s.shown = true;
     s.el.style.visibility = '';
-    s.el.style.opacity = '1';
-    s.el.style.transform = '';
-    s.anim = s.el.animate(
-      [{ opacity: startOp, transform: startTf }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: IN_MS, delay, easing: EASE_IN, fill: 'backwards' });
-    s.anim.onfinish = () => { s.anim = null; };
+    paint(s);
+    tween(s, 1, 0, IN_MS, delay, easeIn);
   }
 
   function animateOut(s, dir) {
-    const cs = getComputedStyle(s.el);
-    const startOp = cs.opacity, startTf = cs.transform !== 'none' ? cs.transform : 'translateY(0)';
-    if (s.anim) s.anim.cancel();
-    s.el.style.opacity = '0';
-    s.anim = s.el.animate(
-      [{ opacity: startOp, transform: startTf }, { opacity: 0, transform: `translateY(${-dir * OUT_RISE}px)` }],
-      { duration: OUT_MS, easing: EASE_OUT });
-    s.anim.onfinish = () => { s.anim = null; s.el.style.visibility = 'hidden'; };
+    if (!s.shown) return hide(s);
+    tween(s, 0, s.rise - dir * OUT_RISE, OUT_MS, 0, easeOut, () => hide(s));
   }
 
   function show(next, dir) {
@@ -121,9 +172,11 @@
     cur = next;
     const n = scenes.length;
     const prevOn = prev >= 0 && prev < n, nextOn = next >= 0 && next < n;
-    scenes.forEach((s, i) => { if (i !== prev && i !== next && s.el.style.visibility !== 'hidden') hide(s); });
+    scenes.forEach((s, i) => { if (i !== prev && i !== next && s.shown) hide(s); });
     if (prevOn) animateOut(scenes[prev], dir);
     if (nextOn) animateIn(scenes[next], dir, prevOn ? IN_DELAY : 0);
+    // Let the page react (site.js changes the background once the hero has gone).
+    window.dispatchEvent(new CustomEvent('tirion:scene', { detail: { index: next, scene: nextOn ? scenes[next].el : null } }));
   }
 
   // ---------- scroll ----------
@@ -134,18 +187,21 @@
     lastY = y;
     if (mode !== 'stage') return;
 
-    const n = scenes.length, stepPx = vh * STEP;
-    // One timeline: it starts when the stage top reaches ENTER_AT and every feature
-    // owns exactly one STEP of it, so all of them stay on screen equally long.
-    const p = (y - (trackTop - vh * ENTER_AT)) / stepPx;
-    const idx = p < 0 ? -1 : (p < n ? Math.floor(p) : n);
-    show(idx, dir);
+    const n = scenes.length;
+    // One timeline: it starts when the stage top reaches ENTER_AT (or at the top of the page)
+    // and every feature owns exactly one STEP of it, so all of them stay on screen equally long.
+    const t = y - (trackTop - lead);
+    let idx = t < 0 ? -1 : n;
+    if (t >= 0) for (let i = 0; i < n; i++) if (t < starts[i] + vh * (scenes[i].step || STEP)) { idx = i; break; }
 
-    // Very slow drift for the feature in the center.
-    if (idx >= 0 && idx < n) {
-      const f = Math.min(Math.max(p - idx, 0), 1);
-      scenes[idx].body.style.transform = `translate3d(0, ${((0.5 - f) * vh * DRIFT).toFixed(1)}px, 0)`;
+    // Very slow drift for the feature in the center (set before show(), so a feature that is
+    // just arriving starts exactly where its drift says it should be).
+    if (idx >= 0 && idx < n && !scenes[idx].fill) {
+      const f = Math.min(Math.max((t - starts[idx]) / (vh * (scenes[idx].step || STEP)), 0), 1);
+      scenes[idx].driftTarget = (0.5 - f) * vh * DRIFT;
     }
+    show(idx, dir);
+    kick();
   }
 
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
@@ -168,7 +224,7 @@
   function goToHash() {
     if (mode !== 'stage' || !location.hash) return;
     const i = sections.findIndex(el => '#' + el.id === location.hash);
-    if (i >= 0) window.scrollTo(0, Math.round(trackTop - vh * ENTER_AT + (i + 0.5) * vh * STEP));
+    if (i >= 0) window.scrollTo(0, Math.round(trackTop - lead + starts[i] + vh * (scenes[i].step || STEP) / 2));
   }
   window.addEventListener('hashchange', goToHash);
 

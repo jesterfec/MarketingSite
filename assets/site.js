@@ -7,13 +7,48 @@
   const dimOnScroll = !document.body.classList.contains('page-legal');
   const maxVeil = parseFloat(document.body.dataset.veil || '0.55');
 
+  const photo = document.querySelector('.scene-photo');
+  const PHOTO_TRAVEL = 0.22;   // how far, in screen heights, the FEC photo rises over the whole page
+  const banner = document.body.hasAttribute('data-hero-banner');
+  const root = document.documentElement;
+  // Pages with a hero background (home banner, FEC photo) switch it the moment the hero gives way:
+  // scenes.js reports it, and site.css animates the change. Without the scene stage (phones,
+  // reduced motion) a little scrolling does the same.
+  const setPastHero = on => root.classList.toggle('past-hero', on);
+  window.addEventListener('tirion:scene', e => {
+    const s = e.detail.scene;
+    setPastHero(!(s && s.classList.contains('hero')) && e.detail.index !== -1);
+  });
+
   function onScroll() {
-    const y = window.scrollY;
+    const y = window.scrollY, vh = window.innerHeight;
     if (nav) nav.classList.toggle('is-solid', y > 12);
-    if (veil && dimOnScroll) veil.style.opacity = String(Math.min(1, y / (window.innerHeight * 0.9)) * maxVeil);
+    if (veil && dimOnScroll && !banner && !photo) veil.style.opacity = String(Math.min(1, y / (vh * 0.9)) * maxVeil);
+    if ((banner || photo) && !root.classList.contains('has-stage')) setPastHero(y > vh * 0.25);
+    if (photo) requestParallax();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('resize', () => { measurePage(); onScroll(); }, { passive: true });
+
+  // FEC: parallax. The photo rises slowly behind the page, from top to bottom of the scroll.
+  // Runs once per frame, and the page height is cached (reading it on every scroll event
+  // forces a layout and makes scrolling stutter).
+  let pageMax = 1, parallaxQueued = false;
+  function measurePage() { pageMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
+  function requestParallax() {
+    if (parallaxQueued) return;
+    parallaxQueued = true;
+    requestAnimationFrame(() => {
+      parallaxQueued = false;
+      const p = Math.min(1, window.scrollY / pageMax);
+      photo.style.transform = `translate3d(0, ${(-p * window.innerHeight * PHOTO_TRAVEL).toFixed(1)}px, 0)`;
+    });
+  }
+  if (photo) {
+    measurePage();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { measurePage(); requestParallax(); }).observe(document.body);
+    window.addEventListener('load', () => { measurePage(); requestParallax(); });
+  }
   onScroll();
 
   // Fade sections in as they enter the viewport.

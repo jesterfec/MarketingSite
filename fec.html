@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050711">
-  <title>Family Entertainment Centers | Tirion Analytics</title>
+  <title>Tirion Analytics - Family Entertainment Centers</title>
   <meta name="description" content="Tirion for family entertainment centers: revenue insights, revenue forecasting, labor projections, budget management, and centralized marketing operations in one web-based platform.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400..700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=22">
+  <link rel="preload" as="image" href="assets/img/thornton-drop-tower.jpg">
+  <link rel="stylesheet" href="assets/site.css?v=26">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-theme="blue">
@@ -23,12 +24,20 @@
     <div class="scrim"></div>
     <div class="vignette"></div>
     <div class="veil"></div>
+    <!-- Hero photo: half-dimmed behind the hero; once the hero gives way to the features it darkens
+         further (dimmed copy fully in, plus an extra shade) and stays that way (site.js + site.css) -->
+    <div class="scene-photo">
+      <div class="scene-photo-clean" style="background-image: url('assets/img/thornton-drop-tower.jpg')"></div>
+      <div class="scene-photo-dim" style="background-image: url('assets/img/thornton-drop-tower.jpg')"></div>
+      <div class="scene-photo-deep"></div>
+    </div>
   </div>
 
   <div class="site">
     <main id="main">
       <!-- Hero: same layout as the home page (logo top-left, copy centered) -->
-      <header class="hero">
+      <!-- The hero is the first scene: the first bit of scrolling (data-step) swaps it for the next one -->
+      <header class="hero feature-scene" data-scene data-step="0.12">
         <div class="hero-top">
           <a class="hero-logo" href="/"><img src="assets/tirion-logo-white.svg" alt="Tirion Analytics home" width="820" height="289"></a>
         </div>
@@ -292,19 +301,44 @@
         </div></div>
       </section>
 
-      <!-- How to get it -->
-      <section class="section" id="get-started" aria-labelledby="cta-title" style="padding-top:0">
-        <div class="wrap">
-          <div class="cta glass reveal">
-            <p class="kicker">Get started</p>
-            <h2 id="cta-title">Run every park from one place.</h2>
-            <p class="lede">Tirion brings revenue, forecasting, labor, budgets, and marketing together for your whole operation. Request a quote and our team will tailor it to your parks.</p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="/quote">Get a quote</a>
-              <a class="btn btn-ghost" href="https://app.tirionanalyticsusa.com/">Family Entertainment Center Login</a>
+      <!-- How to get it: the last scene on the stage -->
+      <section class="feature-scene" id="get-started" aria-labelledby="cta-title" data-scene>
+        <div class="scene-pin"><div class="wrap scene-body">
+          <div class="start-card glass">
+            <div class="start-intro">
+              <p class="kicker">Get started</p>
+              <h2 id="cta-title">Run every park from one place.</h2>
+              <p class="lede">Tirion brings revenue, forecasting, labor, budgets, and marketing together for your whole operation. Request a quote and our team will tailor it to your parks.</p>
+              <div class="start-actions">
+                <a class="btn btn-primary btn-lg" href="/quote">Get a quote <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+                <a class="btn btn-ghost btn-lg" href="https://app.tirionanalyticsusa.com/">Family Entertainment Center Login</a>
+              </div>
             </div>
+              <ol class="start-steps" aria-label="How to get Tirion">
+                <li>
+                  <span class="start-num" aria-hidden="true">1</span>
+                  <div>
+                    <h3>Request a quote</h3>
+                    <p>Tell us about your business on our <a href="/quote">quote request form</a> and we'll reach out with pricing for your locations.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="start-num" aria-hidden="true">2</span>
+                  <div>
+                    <h3>We set you up</h3>
+                    <p>We connect your daily sales reports and supported payroll data, then configure your locations, departments, and users.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="start-num" aria-hidden="true">3</span>
+                  <div>
+                    <h3>Sign in from anywhere</h3>
+                    <p>Your team signs in at <a href="https://app.tirionanalyticsusa.com/">app.tirionanalyticsusa.com</a> from any modern browser with a secure passkey.</p>
+                  </div>
+                </li>
+              </ol>
           </div>
-        </div>
+        </div></div>
       </section>
     </main>
 
@@ -349,9 +383,9 @@
   </div>
 
   <script src="assets/background.js?v=4"></script>
-  <script src="assets/site.js?v=7"></script>
+  <script src="assets/site.js?v=12"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-  <script src="assets/showcase.js?v=6"></script>
-  <script src="assets/scenes.js?v=9"></script>
+  <script src="assets/showcase.js?v=7"></script>
+  <script src="assets/scenes.js?v=13"></script>
 </body>
 </html>

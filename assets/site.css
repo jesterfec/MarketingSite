@@ -255,71 +255,84 @@ h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; }
 }
 
 /* ---------- Platform tiles ---------- */
-/* One full screen below the hero, so the tiles arrive with a single scroll. */
+/* One full screen below the hero. With scenes.js it sits on the one-at-a-time stage. */
 .platforms {
   min-height: 100vh; min-height: 100svh;
   display: flex; align-items: center;
   padding: clamp(60px, 9vh, 100px) 0;
 }
-.platforms > .wrap { width: 100%; }
+.platforms.in-stage { min-height: 0; padding: 0; }
+.platforms > .scene-pin, .platforms > .wrap { width: 100%; }
 .platforms h2 { font-size: clamp(28px, 3.6vw, 44px); max-width: 24ch; margin: 0 auto clamp(32px, 5vh, 56px); text-align: center; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); max-width: 1080px; margin: 0 auto; }
 
-/* Frosted-glass tiles: a light color tint over a heavily blurred background, soft sheen and a bright rim. */
+/* Picture tiles. Each tile has three layers:
+     .tile-media  the industry photo (style="background-image: url(...)") or a colorful fallback gradient
+     ::before     a shade, tinted with the tile's color, that keeps the title readable at the bottom
+     content      icon on top, title and footer at the bottom
+   Locked tiles add a frosted panel with a large lock over the whole tile. */
 .tile {
-  --tint: 255, 255, 255; --tint-a: .1; --rim: rgba(255, 255, 255, .35);
+  --tint: 15, 56, 138;                       /* shade color (r, g, b) */
+  --tile-fallback: linear-gradient(150deg, #1d4ed8, #0b1f5c);
+  --rim: rgba(255, 255, 255, .28);
   position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 1 / 1;
   display: flex; flex-direction: column; justify-content: space-between;
   padding: clamp(22px, 2.6vw, 32px); border-radius: 30px;
-  color: var(--ink); text-decoration: none;
-  background:
-    radial-gradient(140% 100% at 0% 0%, rgba(255, 255, 255, .14), transparent 55%),
-    linear-gradient(160deg, rgba(var(--tint), calc(var(--tint-a) + .08)), rgba(var(--tint), var(--tint-a)));
+  color: #fff; text-decoration: none;
+  background: #0a1530;
   border: 1px solid var(--rim);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-          backdrop-filter: blur(18px) saturate(1.4);
   box-shadow:
     0 40px 90px -40px rgba(0, 0, 0, .9),
     0 0 0 1px rgba(255, 255, 255, .04),
-    inset 0 1px 0 rgba(255, 255, 255, .55),
-    inset 0 -1px 0 rgba(255, 255, 255, .12),
-    inset 0 0 40px rgba(255, 255, 255, .06);
+    inset 0 1px 0 rgba(255, 255, 255, .35);
   transition: transform .45s var(--ease), border-color .35s, box-shadow .45s var(--ease);
 }
-/* Specular gloss across the top half. */
-.tile::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 52%; z-index: -1; pointer-events: none;
-  border-radius: 30px 30px 60% 60% / 30px 30px 24% 24%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, 0) 100%);
+.tile-media {
+  position: absolute; inset: 0; z-index: -2;
+  background: var(--tile-fallback);
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+  transform: scale(1.02);
+  transition: transform 1.1s var(--ease), filter .6s var(--ease);
 }
-/* Moving glint on hover for the live tile. */
+.tile::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(var(--tint), .38) 0%, rgba(var(--tint), 0) 30%),
+    linear-gradient(0deg, rgba(4, 9, 24, .95) 0%, rgba(4, 9, 24, .82) 32%, rgba(4, 9, 24, .35) 58%, rgba(4, 9, 24, 0) 78%);
+}
+/* Sheen that sweeps across the live tile on hover. */
 a.tile::after {
-  content: ""; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%);
+  content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .18) 50%, transparent 60%);
   transform: translateX(-60%); transition: transform 1s var(--ease);
 }
 a.tile:hover, a.tile:focus-visible {
-  transform: translateY(-6px); border-color: rgba(200, 220, 255, .85);
-  box-shadow: 0 50px 110px -40px rgba(60, 110, 255, .7), inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 50px rgba(255, 255, 255, .1);
+  transform: translateY(-6px); border-color: rgba(255, 255, 255, .7);
+  box-shadow: 0 50px 110px -40px rgba(var(--tint), .9), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
+a.tile:hover .tile-media, a.tile:focus-visible .tile-media { transform: scale(1.08); }
 a.tile:hover::after, a.tile:focus-visible::after { transform: translateX(60%); }
-.tile.is-locked { cursor: not-allowed; }
-.tile-fec { --tint: 15, 56, 138; --tint-a: .28; --rim: rgba(150, 185, 255, .5); }
-.tile-retail { --tint: 255, 255, 255; --tint-a: .14; --rim: rgba(255, 255, 255, .55); }
-.tile-restaurant { --tint: 138, 15, 21; --tint-a: .42; --rim: rgba(255, 150, 150, .45); }
+.tile > * { position: relative; z-index: 1; }
+.tile > .tile-media { position: absolute; z-index: -2; }
+
+/* Industry colors: used for the shade, the hover glow, and the fallback when there is no photo. */
+.tile-fec { --tint: 0, 120, 160; --rim: rgba(150, 225, 255, .45); --tile-fallback: linear-gradient(150deg, #0ea5a4, #1d4ed8); }
+.tile-retail { --tint: 124, 58, 237; --rim: rgba(210, 190, 255, .4); --tile-fallback: radial-gradient(120% 90% at 15% 10%, #f472b6 0%, transparent 55%), linear-gradient(150deg, #7c3aed, #312e81); }
+.tile-restaurant { --tint: 220, 70, 30; --rim: rgba(255, 190, 160, .4); --tile-fallback: radial-gradient(120% 90% at 85% 10%, #fbbf24 0%, transparent 55%), linear-gradient(150deg, #ea580c, #7f1d1d); }
+
 .tile-icon {
   width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center;
-  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(4, 9, 24, .38); border: 1px solid rgba(255, 255, 255, .35);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .tile-icon img { width: 19px; }
-.tile-icon svg { width: 24px; height: 24px; }
-.tile-title { margin: 0; font-size: clamp(21px, 2.1vw, 28px); line-height: 1.12; font-weight: 600; letter-spacing: -.02em; }
+.tile-title { margin: 0; font-size: clamp(21px, 2.1vw, 28px); line-height: 1.12; font-weight: 600; letter-spacing: -.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
 .tile-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
-.tile-meta { font-size: 13.5px; opacity: .78; letter-spacing: .02em; }
+.tile-meta { font-size: 13.5px; opacity: .88; letter-spacing: .02em; text-shadow: 0 1px 10px rgba(0, 0, 0, .6); }
 .tile-chip {
   display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px;
   font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(4, 9, 24, .45); border: 1px solid rgba(255, 255, 255, .3);
 }
 .tile-go {
   flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
@@ -327,6 +340,24 @@ a.tile:hover::after, a.tile:focus-visible::after { transform: translateX(60%); }
 }
 .tile-go svg { width: 18px; height: 18px; }
 a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
+
+/* Locked tiles: the picture is softened and a large lock sits over the middle. */
+.tile.is-locked { cursor: not-allowed; }
+.tile.is-locked .tile-media { filter: blur(3px) saturate(.85) brightness(.8); transform: scale(1.08); }
+.tile-spacer { display: block; height: 60px; }
+.tile-lock {
+  position: absolute !important; inset: 0; z-index: 0 !important; display: grid; place-items: center;
+  background: rgba(4, 9, 24, .28);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.tile-lock svg {
+  width: clamp(84px, 9vw, 116px); height: auto; padding: clamp(20px, 2.2vw, 28px);
+  margin-top: -14%;
+  border-radius: 50%; color: #fff;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .4);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
 @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; max-width: 380px; margin: 0 auto; } }
 
 /* ---------- Text-only content blocks (FEC page) ---------- */
@@ -882,7 +913,8 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
    blocks with spacing. Otherwise the script moves them into a full-screen sticky stage,
    stacked on top of each other, and shows one at a time. */
 .feature-scene { position: relative; }
-.feature-scene:not(.in-stage) { padding: clamp(28px, 4vw, 48px) 0; }
+.feature-scene:not(.in-stage):not(.hero) { padding: clamp(28px, 4vw, 48px) 0; }
+.hero.feature-scene.in-stage { justify-content: flex-start; }   /* the hero keeps its own layout on the stage */
 .feature-scene .feature-row { margin-top: 0; }
 .scene-track { position: relative; }
 .scene-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
@@ -891,9 +923,86 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
   display: flex; flex-direction: column; justify-content: center;
   will-change: opacity, transform;
 }
+.feature-scene.in-stage > .scene-pin { width: 100%; }
 .feature-scene.in-stage .scene-body { width: 100%; will-change: transform; }
 
 /* Headings that have room to sit on one line */
 .feature-head h2 { max-width: none; }
 .cta { padding-left: clamp(20px, 3vw, 40px); padding-right: clamp(20px, 3vw, 40px); }
 .cta h2 { max-width: none; text-wrap: balance; }
+
+/* ---------- FEC hero photo (fec.html) ----------
+   A clean photo with a dimmed, tinted, softened copy over it. How strongly the copy shows
+   depends on whether the hero is showing (.past-hero is set by site.js). */
+/* Taller than the screen so site.js can parallax it: it rises slowly (PHOTO_TRAVEL of a screen
+   over the whole page) behind the content. */
+.scene-photo { position: absolute; inset: 0 0 -24% 0; z-index: 5; will-change: transform; }
+.scene-photo-clean, .scene-photo-dim {
+  position: absolute; inset: 0;
+  background-color: #041128; background-position: center 42%; background-size: cover; background-repeat: no-repeat;
+}
+/* Strength of the effect: 50% behind the hero (dimmed copy half in), 150% behind the features
+   (dimmed copy fully in plus the same shade again at half strength). */
+.scene-photo-dim { opacity: .5; filter: saturate(1.08) blur(1.5px); transition: opacity .8s var(--ease); }
+.scene-photo-deep { position: absolute; inset: 0; opacity: 0; transition: opacity .8s var(--ease); }
+.past-hero .scene-photo-dim { opacity: 1; }
+.past-hero .scene-photo-deep { opacity: .5; }
+.scene-photo-dim::after, .scene-photo-deep {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(2, 6, 17, .72) 0%, rgba(2, 6, 17, .5) 30%, rgba(3, 10, 30, .6) 62%, rgba(4, 17, 40, .9) 100%),
+    radial-gradient(ellipse 62% 48% at 50% 52%, rgba(2, 6, 17, .5) 0%, transparent 78%),
+    linear-gradient(135deg, rgba(7, 21, 58, .45), rgba(4, 17, 40, .2));
+}
+
+/* ---------- Home page hero banner (index.html, data-hero-banner) ----------
+   The animated background fills the first screen; the moment the hero gives way it lifts
+   and fades into a solid deep blue (.past-hero is set by site.js). */
+[data-hero-banner] { background: #061331; }
+[data-hero-banner] .scene .veil { background: #061331; transition: opacity .8s var(--ease); }
+.past-hero [data-hero-banner] .scene .veil { opacity: 1; }
+.past-hero [data-hero-banner] .scene { transform: translateY(-8%); }
+[data-hero-banner] .scene {
+  transition: transform 1s var(--ease);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+
+/* ---------- Get started card (both pages, last scene on the stage) ----------
+   Intro and buttons on the left, the three setup steps on a numbered timeline on the right. */
+.start-card {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4.5vw, 60px); align-items: center;
+  padding: clamp(28px, 4.5vw, 56px);
+  border-radius: 30px; border-color: rgba(200, 215, 255, .2);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(80, 130, 255, .22), transparent 60%),
+    radial-gradient(70% 90% at 100% 100%, rgba(255, 217, 0, .07), transparent 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015) 55%), rgba(6, 14, 36, .72);
+  box-shadow: 0 50px 120px -50px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.start-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--brand-line); opacity: .85;
+}
+.start-intro h2 { font-size: clamp(30px, 3.6vw, 46px); max-width: 16ch; text-wrap: balance; }
+.start-intro .lede { margin-top: 16px; max-width: 46ch; }
+.start-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.start-note { margin: 22px 0 0; font-size: 13px; color: var(--ink-3); max-width: 60ch; }
+.start-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; position: relative; }
+.start-steps::before {   /* the timeline */
+  content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 1px;
+  background: linear-gradient(180deg, rgba(160, 190, 255, .55), rgba(160, 190, 255, .08));
+}
+.start-steps li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 18px; align-items: start; }
+.start-num {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 600; font-size: 15px; color: #fff;
+  background: rgba(30, 70, 190, .55); border: 1px solid rgba(170, 195, 255, .55);
+  box-shadow: 0 0 0 5px rgba(6, 14, 36, .9), 0 8px 24px -8px rgba(60, 110, 255, .8);
+}
+.start-steps h3 { font-size: 19px; margin: 8px 0 6px; }
+.start-steps p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
+.start-steps a { color: #fff; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .start-card { grid-template-columns: 1fr; }
+}

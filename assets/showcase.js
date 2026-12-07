@@ -10,12 +10,33 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Mount a chart the first time its feature is actually shown, so the load animation plays.
+  // On the one-at-a-time stage (scenes.js) every feature sits on screen, hidden, so being in the
+  // viewport means nothing there: wait for scenes.js to announce the feature instead. Elsewhere
+  // (phones, pages without the stage) wait for it to scroll into view.
   function whenVisible(el, fn) {
-    if (!('IntersectionObserver' in window) || reduceMotion) { fn(); return; }
-    const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { io.disconnect(); fn(); }
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
-    io.observe(el);
+    if (reduceMotion) { fn(); return; }
+    const scene = el.closest('[data-scene]');
+    const onStage = () => document.documentElement.classList.contains('has-stage');
+    let done = false, io = null;
+    const go = delay => {
+      if (done) return;
+      done = true;
+      if (io) io.disconnect();
+      window.removeEventListener('tirion:scene', onScene);
+      setTimeout(fn, delay);
+    };
+    // A short delay lets the feature's fade-in get going before the chart starts drawing.
+    function onScene(e) { if (scene && e.detail.scene === scene) go(160); }
+    if (scene) window.addEventListener('tirion:scene', onScene);
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting) && !(scene && onStage())) go(0);
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+      io.observe(el);
+    } else if (!scene) {
+      go(0);
+    }
   }
   const setPressed = (group, button) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
 
@@ -225,7 +246,9 @@
       options: {
         responsive: true, maintainAspectRatio: false, animation: LOAD, devicePixelRatio: DPR,
         interaction: { mode: 'index', intersect: false },
-        layout: { padding: { top: 6 } },
+        // Fixed padding. Chart.js normally pads the plot by half the widest line it draws, so adding
+        // an overlay nudged the whole plot sideways by a pixel or two; a fixed inset keeps it still.
+        layout: { autoPadding: false, padding: { top: 6, right: 3, bottom: 2, left: 0 } },
         // Only a newly added overlay rises from the bottom; everything else stays still.
         transitions: {
           overlay: {
