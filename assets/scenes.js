@@ -1,42 +1,42 @@
 /* Tirion Analytics — one feature at a time.
-   Each [data-scene] holds a sticky "pin" sized close to its feature. As the feature
-   arrives it scrolls at normal speed and fades in quickly; once it reaches the middle
-   of the screen it holds very briefly, drifting slowly, then scrolls on. A feature
-   that has faded in stays visible. Scenes too tall to fit the screen (most phones)
-   scroll normally and just fade in; visitors who prefer reduced motion get the plain
-   page. */
+   Each [data-scene] holds a sticky "pin" sized to its feature. A feature scrolls in at
+   normal speed and fades in from the bottom of the screen, holds briefly in the middle
+   while drifting slowly, then scrolls on and fades out toward the top. The hold is kept
+   short (about a tenth of a screen of scrolling) so the page needs far less mouse-wheel
+   travel than a full-screen scroll story. Scenes too tall to fit the screen (most
+   phones) scroll normally and just fade at the edges; visitors who prefer reduced
+   motion get the plain page. */
 (() => {
   const scenes = [...document.querySelectorAll('[data-scene]')].map(el => ({
     el, pin: el.querySelector('.scene-pin'), body: el.querySelector('.scene-body'),
-    top: 0, pinH: 0, stick: 0, on: false, edge: false, seen: false,
+    top: 0, pinH: 0, stick: 0, on: false, edge: false,
   }));
   if (!scenes.length) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
-  const HOLD = 0.1;      // extra scroll, in screen heights, that a feature holds in the middle
-  const FADE_AT = 0.96;  // fade starts when the feature top reaches this fraction of the screen
-  const FADE_LEN = 0.06; // ...and is fully in after this much more screen travel
+  const HOLD = 0.11;     // scroll, in screen heights, that a feature holds in the middle (was 0.55)
+  const FADE = 0.16;     // screen heights over which a feature fades in or out
+  const ENTER = 0.96;    // fade-in starts when the feature top rises past this fraction of the screen
   const TOP_SAFE = 84;   // keep clear of the fixed "Get a quote" button
   let vh = 0, gap = 0, drift = 0, ticking = false;
 
   function layout() {
     vh = window.innerHeight;
     gap = Math.round(Math.min(30, Math.max(18, vh * 0.03)));
-    drift = Math.min(12, vh * 0.015);
+    drift = Math.min(18, vh * 0.02);
     const enabled = !reduce.matches;
     root.classList.toggle('has-scenes', enabled);
     scenes.forEach(s => {
       // The body keeps its natural height inside the pin, so it can be measured in place.
-      const h = s.body.offsetHeight;
-      const pinH = h + gap * 2;
+      const pinH = s.body.offsetHeight + gap * 2;
       const fits = enabled && pinH <= vh - TOP_SAFE;
       s.on = fits;
       s.edge = enabled && !fits;
       s.el.classList.toggle('is-pinned', fits);
       if (fits) {
         s.pinH = pinH;
-        s.stick = Math.max(TOP_SAFE, Math.round((vh - pinH) / 2));
+        s.stick = Math.max(TOP_SAFE, Math.round((vh - pinH) / 2)); // centered while it holds
         s.el.style.height = `${Math.round(pinH + vh * HOLD)}px`;
         s.pin.style.height = `${pinH}px`;
         s.pin.style.top = `${s.stick}px`;
@@ -54,12 +54,13 @@
     update();
   }
 
-  // Fade in over a short distance at the bottom edge; once fully in, stay in.
-  function fadeIn(s, bodyTop) {
-    if (s.seen) return 1;
-    const op = Math.max(0, Math.min(1, (vh * FADE_AT - bodyTop) / (vh * FADE_LEN)));
-    if (op >= 1) s.seen = true;
-    return op;
+  // Fade in as the feature's top comes up from the bottom edge; fade out as its
+  // bottom goes up under the top edge. Fully visible whenever it's comfortably on screen.
+  function opacity(top, bottom) {
+    const band = vh * FADE;
+    const fadeIn = (vh * ENTER - top) / band;
+    const fadeOut = (bottom - TOP_SAFE) / band;
+    return Math.max(0, Math.min(1, fadeIn, fadeOut));
   }
 
   function paint(s, op) {
@@ -73,10 +74,9 @@
     const hold = vh * HOLD;
     scenes.forEach(s => {
       if (s.edge) {
-        if (s.seen) return paint(s, 1);
         const r = s.body.getBoundingClientRect();
-        if (r.top > vh * 1.2) return paint(s, 0);
-        return paint(s, fadeIn(s, r.top));
+        if (r.top > vh * 1.2 || r.bottom < -vh * 0.2) return;
+        return paint(s, opacity(r.top, r.bottom));
       }
       if (!s.on) return;
       const top = s.top - y;                                        // scene top relative to the screen
@@ -85,7 +85,8 @@
       const pinTop = top > s.stick ? top : (top < s.stick - hold ? top + hold : s.stick);
       const shift = (0.5 - t) * 2 * drift;                          // slow drift while holding
       s.body.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
-      paint(s, fadeIn(s, pinTop + gap + shift));
+      const bodyTop = pinTop + gap + shift;
+      paint(s, opacity(bodyTop, bodyTop + s.pinH - gap * 2));
     });
   }
 
