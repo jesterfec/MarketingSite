@@ -881,7 +881,7 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
    Without the script, or when a feature is too tall for the screen, scenes are ordinary
    blocks with spacing. When pinned, the feature holds in the middle of the screen. */
 .feature-scene { position: relative; }
-.feature-scene:not(.is-pinned) { padding: clamp(48px, 7vw, 90px) 0; }
+.feature-scene:not(.is-pinned) { padding: clamp(28px, 4vw, 48px) 0; }
 .feature-scene .feature-row { margin-top: 0; }
 .feature-scene.is-pinned .scene-pin {
   position: sticky; top: 0;
