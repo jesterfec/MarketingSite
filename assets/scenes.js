@@ -27,8 +27,8 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
-  const STEP = 0.75;        // scroll, in screen heights, each feature stays in the center
-  const DRIFT = 0.07;       // how far, in screen heights, a feature drifts over its whole stretch
+  const STEP = 0.375;       // scroll, in screen heights, each feature stays in the center
+  const DRIFT = 0.035;      // how far, in screen heights, a feature drifts over its whole stretch
   const ENTER_AT = 0.35;    // first feature appears once the stage top rises above this fraction
   const EXIT_AT = 0.65;     // last feature leaves once the stage bottom rises above this fraction
   const IN_MS = 520, IN_DELAY = 110, IN_RISE = 56;   // arriving feature
