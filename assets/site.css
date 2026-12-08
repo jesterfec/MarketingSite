@@ -341,22 +341,20 @@ a.tile:hover::after, a.tile:focus-visible::after { transform: translateX(60%); }
 .tile-go svg { width: 18px; height: 18px; }
 a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
 
-/* Locked tiles: the picture is softened and a large lock sits over the middle. */
+/* Locked tiles: the picture is dimmed and a large lock sits over the middle. */
 .tile.is-locked { cursor: not-allowed; }
-.tile.is-locked .tile-media { filter: blur(3px) saturate(.85) brightness(.8); transform: scale(1.08); }
+.tile.is-locked .tile-media { filter: saturate(.85) brightness(.8); }
 .tile-spacer { display: block; height: 60px; }
 .tile-lock {
   position: absolute !important; inset: 0; z-index: 0 !important; display: grid; place-items: center;
   background: rgba(4, 9, 24, .28);
-  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
 }
 .tile-lock svg {
   width: clamp(84px, 9vw, 116px); height: auto; padding: clamp(20px, 2.2vw, 28px);
   margin-top: -14%;
   border-radius: 50%; color: #fff;
-  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .4);
-  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  background: rgba(4, 9, 24, .5); border: 1px solid rgba(255, 255, 255, .45);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .35);
 }
 @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; max-width: 380px; margin: 0 auto; } }
 
@@ -938,12 +936,13 @@ a.tile:hover .tile-go { transform: translateX(4px) rotate(-45deg); }
    over the whole page) behind the content. */
 .scene-photo { position: absolute; inset: 0 0 -24% 0; z-index: 5; will-change: transform; }
 .scene-photo-clean, .scene-photo-dim {
-  position: absolute; inset: 0;
+  position: absolute; inset: -30px;   /* bleeds past the edges so the blur doesn't leave a soft rim */
   background-color: #041128; background-position: center 42%; background-size: cover; background-repeat: no-repeat;
 }
 /* Strength of the effect: 50% behind the hero (dimmed copy half in), 150% behind the features
    (dimmed copy fully in plus the same shade again at half strength). */
-.scene-photo-dim { opacity: .5; filter: saturate(1.08) blur(1.5px); transition: opacity .8s var(--ease); }
+.scene-photo-clean { filter: blur(3.5px); }   /* a slight gaussian blur so the photo reads as a background */
+.scene-photo-dim { opacity: .5; filter: saturate(1.08) blur(4px); transition: opacity .8s var(--ease); }
 .scene-photo-deep { position: absolute; inset: 0; opacity: 0; transition: opacity .8s var(--ease); }
 .past-hero .scene-photo-dim { opacity: 1; }
 .past-hero .scene-photo-deep { opacity: .5; }
