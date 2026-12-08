@@ -30,7 +30,6 @@
   const STEP = 0.375;       // scroll, in screen heights, each feature stays in the center
   const DRIFT = 0.035;      // how far, in screen heights, a feature drifts over its whole stretch
   const ENTER_AT = 0.35;    // first feature appears once the stage top rises above this fraction
-  const EXIT_AT = 0.65;     // last feature leaves once the stage bottom rises above this fraction
   const IN_MS = 520, IN_DELAY = 110, IN_RISE = 56;   // arriving feature
   const OUT_MS = 240, OUT_RISE = 36;                 // leaving feature
   const easeIn = x => 1 - Math.pow(1 - x, 3);       // arriving: quick start, soft landing
@@ -90,13 +89,14 @@
       stage.style.height = `${vh}px`;
       // Each scene owns its stretch of one timeline (STEP, or its own data-step). The first
       // stretch includes the stage sliding up into place (none when the stage starts at the
-      // top of the page) and the last includes it starting to slide away, so the stuck part
-      // of the track is shortened by those two amounts.
+      // top of the page), so the stuck part of the track is shortened by that amount. The last
+      // feature (Get started) gets its full stretch pinned and drifting like the others; then,
+      // instead of fading out, the stage lets go and it scrolls away normally as the footer arrives.
       trackTop = track.getBoundingClientRect().top + window.scrollY;
       lead = Math.min(vh * ENTER_AT, trackTop);
       starts = []; total = 0;
       scenes.forEach(s => { starts.push(total); total += vh * (s.step || STEP); });
-      const stuck = total - lead - (1 - EXIT_AT) * vh;
+      const stuck = total - lead;
       track.style.height = `${Math.round(vh + Math.max(0, stuck))}px`;
     }
     update();
@@ -191,7 +191,7 @@
     // One timeline: it starts when the stage top reaches ENTER_AT (or at the top of the page)
     // and every feature owns exactly one STEP of it, so all of them stay on screen equally long.
     const t = y - (trackTop - lead);
-    let idx = t < 0 ? -1 : n;
+    let idx = t < 0 ? -1 : n - 1;   // past the end: the last feature stays and scrolls off with the page
     if (t >= 0) for (let i = 0; i < n; i++) if (t < starts[i] + vh * (scenes[i].step || STEP)) { idx = i; break; }
 
     // Very slow drift for the feature in the center (set before show(), so a feature that is
